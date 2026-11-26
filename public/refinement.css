@@ -1,0 +1,145 @@
+:root {
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --muted: #6e6e73;
+  --border: #e8e8ed;
+  --accent: #d92d36;
+  font-family: var(--font-ui);
+  color: #1d1d1f;
+  background: #fafafa;
+  -webkit-font-smoothing: antialiased;
+}
+body { background: #fafafa; }
+aside { background: #f5f5f7; color: #1d1d1f; border-right: 1px solid #e8e8ed; padding: 34px 22px 26px; }
+.brand { color: #1d1d1f; letter-spacing: .5px; font-size: 16px; font-weight: 700; }
+.brand small { color: #86868b; letter-spacing: 2.8px; }
+.brand-panther { border-radius: 12px; }
+nav { margin-top: 48px; }
+.nav-item { padding: 15px 17px; border-radius: 11px; color: #6e6e73; font-size: 14px; font-weight: 500; margin-bottom: 7px; }
+.nav-item.active { color: #bd2530; background: #fbe9e9; font-weight: 600; }
+.nav-item:hover:not(.active) { background: #ebebef; color: #1d1d1f; }
+.sidebar-bottom { color: #6e6e73; border-top-color: #dedee4; font-size: 11px; }
+.sidebar-bottom small { color: #86868b; font-size: 10px; }
+header { height: 64px; background: #fff; border-bottom: 1px solid #efeff2; font-size: 12px; color: #6e6e73; }
+header b { color: #c7c7cc; }
+.header-right { color: #86868b; letter-spacing: .5px; }
+#menu-toggle { background: #f5f5f7; border-radius: 8px; padding: 8px 12px; font-size: 11px; color: #515154; font-weight: 500; }
+main { padding-top: 38px; }
+.hero { border-radius: 18px; }
+.hero h1 { font-family: var(--font-ui); font-size: clamp(42px, 4.1vw, 60px); font-weight: 650; letter-spacing: -2px; line-height: 1.06; }
+.hero .eyebrow { font-size: 10px; letter-spacing: 1.5px; font-weight: 500; }
+.content-heading { margin-top: 36px; margin-bottom: 24px; }
+.content-heading h2 { font-family: var(--font-ui); font-size: 29px; letter-spacing: -.9px; font-weight: 650; }
+.filter select, .refresh-games { border-color: #e4e4e9; border-radius: 9px; color: #515154; font-size: 12px; padding: 10px 13px; }
+.sample-notice { background: #f5f5f7; color: #86868b; font-size: 11px; padding: 12px 15px; border-radius: 10px; }
+.schedule-meta { font-size: 10px; color: #86868b; letter-spacing: .6px; margin: 25px 2px 14px; }
+.schedule { border: 1px solid #ebebf0; border-radius: 16px; }
+.schedule-row { padding: 26px 22px; border-bottom-color: #efeff3; }
+.schedule-main { display: grid; grid-template-columns: 38px minmax(110px, 1.2fr) minmax(135px, 1.3fr) minmax(110px, 1.2fr) auto; gap: 20px; }
+.date span { color: #86868b; font-size: 9px; font-weight: 500; }
+.date strong { font-size: 27px; font-weight: 500; color: #1d1d1f; }
+.sport-info { min-width: 0; }
+.sport-info h3 { font-family: var(--font-ui); font-size: 15px; letter-spacing: -.2px; font-weight: 600; }
+.sport-info p { color: #86868b; font-size: 12px; line-height: 1.5; }
+.time, .place { font-size: 13px; color: #424245; min-width: 0; line-height: 1.6; }
+.time small, .place small { color: #86868b; font-size: 11px; margin-top: 3px; }
+.time .field-label, .place .field-label { color: #86868b; font-size: 10px; margin: 0 0 4px; font-weight: 500; }
+.badge { color: #6e6e73; background: #f5f5f7; border: 0; border-radius: 6px; padding: 6px 9px; font-size: 10px; }
+.sample-tag { color: #86868b; background: #f5f5f7; font-size: 9px; }
+.tryout-information { border: 0; border-radius: 12px; background: #f5f5f7; margin-left: 58px; padding: 18px; }
+.tryout-information p { color: #515154; font-size: 13px; }
+.classroom-code > span { color: #6e6e73; font-size: 12px; }
+.classroom-code code { border-color: #e5e5ea; color: #1d1d1f; }
+.game-features { gap: 22px; margin-top: 8px; }
+.game-feature, .calendar-month, .calendar-agenda, .upcoming-dates, .editor-panel { border-color: #e8e8ed; border-radius: 18px; box-shadow: 0 2px 12px #00000002; }
+.game-feature { padding: 27px; }
+.feature-home { border-top: 3px solid #e8444c; background: linear-gradient(135deg, #fff9f9, #fff 70%); }
+.feature-label { color: #86868b; font-size: 10px; font-weight: 600; letter-spacing: 1px; }
+.feature-sport { color: #6e6e73; font-size: 12px; margin-top: 25px; }
+.game-feature h3 { font-family: var(--font-ui); font-size: 23px; font-weight: 600; letter-spacing: -.65px; }
+.game-feature h3 > span { color: #a1a1a6; }
+.feature-result strong { font-size: 42px; font-weight: 600; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; }
+.feature-result strong span { color: #b4b4ba; }
+.feature-result > span, .game-muted { color: #86868b; font-size: 12px; line-height: 1.65; }
+.game-when { color: #515154; font-size: 13px; }
+.older-game { color: #86868b; background: #f5f5f7; font-size: 10px; }
+.venue-badge { color: #6e6e73; background: #f5f5f7; font-size: 10px; border-radius: 6px; padding: 6px 9px; }
+.venue-home { color: #c5333d; background: #fce9ea; }
+.map-button { font-size: 12px; color: #c72d38; padding: 10px 0; }
+.game-calendar { margin-top: 38px; }
+.calendar-title-row h3 { font-family: var(--font-ui); font-size: 23px; font-weight: 600; letter-spacing: -.5px; }
+.calendar-title-row p, .calendar-legend { color: #86868b; font-size: 11px; }
+.calendar-month, .calendar-agenda { padding: 24px; }
+.month-controls h4 { font-family: var(--font-ui); font-size: 17px; font-weight: 600; }
+.month-controls button { background: #f5f5f7; color: #6e6e73; border-radius: 9px; }
+.calendar-weekdays { color: #a1a1a6; font-size: 10px; }
+.calendar-day { min-height: 48px; font-size: 13px; color: #515154; border-radius: 9px; }
+.calendar-day.has-games { background: #f5f5f7; }
+.calendar-day.selected-day { color: #bf2d36; background: #fcebec; border-color: #f1c2c5; }
+.calendar-day[aria-current="date"] { border-color: #d2d2d7; }
+.day-dots i, .calendar-legend i { background: #a1a1a6; }
+.day-dots .home-dot, .calendar-legend .home-dot { background: #e8444c; }
+.calendar-agenda > h4 { color: #515154; font-family: var(--font-ui); font-size: 14px; font-weight: 500; }
+.agenda-game { border-top-color: #ececf1; }
+.agenda-home { border-left-color: #e8444c; }
+.agenda-game h5 { font-family: var(--font-ui); font-size: 13px; font-weight: 600; }
+.agenda-game > p:not(.game-muted) { font-size: 13px; }
+.agenda-result strong { font-size: 28px; font-weight: 600; letter-spacing: -.5px; }
+.agenda-result > span { color: #86868b; font-size: 10px; }
+.upcoming-dates { padding: 20px; }
+.upcoming-dates h4 { font-family: var(--font-ui); font-size: 13px; font-weight: 600; }
+.upcoming-dates button { color: #515154; background: #f5f5f7; border-radius: 10px; padding: 13px 15px; }
+.upcoming-dates button span { color: #86868b; font-size: 10px; }
+.upcoming-dates button strong { font-size: 12px; font-weight: 500; }
+.game-source, footer { color: #a1a1a6; font-size: 11px; }
+.game-source a, footer a, .install-app, .back-link { color: #6e6e73; font-weight: 400; }
+footer { padding: 25px 0; margin-top: 40px; border-top-color: #e8e8ed; }
+.editor-page { background: #fafafa; }
+.editor-main h1, .editor-main h2 { font-family: var(--font-ui); color: #1d1d1f; font-weight: 600; letter-spacing: -.65px; }
+.editor-main h1 { font-size: 32px; }
+.editor-main h2 { font-size: 23px; }
+.editor-main label { color: #515154; font-size: 13px; }
+.editor-main input, .editor-main select, .editor-main textarea { border-color: #dedee4; border-radius: 9px; color: #1d1d1f; font-size: 14px; }
+.editor-main input:focus, .editor-main select:focus, .editor-main textarea:focus { outline-color: #e3a3a8; }
+.editor-hint, .editor-panel > p, .score-import p { color: #86868b !important; }
+.editor-event strong { font-size: 14px; font-weight: 600; }
+.editor-event p { color: #86868b; font-size: 12px; }
+.primary-button { border-radius: 10px; font-weight: 500; font-size: 13px; padding: 12px 18px; }
+.editor-status { font-size: 13px; }
+#game-map, #install-help { border-color: #e8e8ed; border-radius: 20px; padding: 25px; }
+.map-heading h2, #install-help h2 { font-family: var(--font-ui); font-size: 24px; font-weight: 600; letter-spacing: -.6px; }
+#map-game-detail, #map-address, .map-footer span { color: #86868b; }
+.map-heading button { background: #f5f5f7; color: #86868b; }
+@media (min-width: 761px) { .hero-copy { max-width: 60%; } }
+@media (max-width: 1100px) { .schedule-main { gap: 14px; grid-template-columns: 32px minmax(90px, 1fr) minmax(120px, 1.2fr) minmax(105px, 1fr) auto; } }
+@media (max-width: 760px) {
+  header { height: 64px; padding: 0 20px; }
+  aside { top: 64px; background: #f5f5f7; }
+  main { padding-top: 24px; }
+  .hero { border-radius: 15px; }
+  .hero h1 { font-size: 37px; letter-spacing: -1.4px; }
+  .hero .eyebrow { font-size: 8px; }
+  .content-heading { margin-top: 31px; margin-bottom: 21px; }
+  .content-heading h2 { font-size: 27px; }
+  .filter select { font-size: 12px; }
+  .schedule-row { padding: 22px 20px; }
+  .schedule-main { grid-template-columns: 34px minmax(0, 1fr); gap: 13px 17px; }
+  .date { grid-column: 1; grid-row: 1; align-self: start; }
+  .sport-info { grid-column: 2; grid-row: 1; }
+  .time { grid-column: 2; grid-row: 2; margin: 0; }
+  .place { grid-column: 2; grid-row: 3; margin: 0; }
+  .badge { display: none; }
+  .tryout-information { margin-left: 0; }
+  .game-feature { padding: 23px; }
+  .game-feature h3 { font-size: 21px; }
+  .calendar-month, .calendar-agenda { padding: 19px; }
+  .calendar-title-row h3 { font-size: 21px; }
+  .calendar-jumps .refresh-games { font-size: 10px; }
+  .calendar-legend { font-size: 9px; }
+  .editor-main input, .editor-main select, .editor-main textarea { font-size: 16px; }
+  footer { gap: 15px; font-size: 10px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .schedule-row:hover, .upcoming-game:hover { background: #fafafa; }
+  .refresh-games:hover:not(:disabled) { background: #f5f5f7; }
+  .calendar-day:hover { background: #f5f5f7; }
+}

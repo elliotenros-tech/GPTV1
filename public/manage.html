@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Edit schedules · Parkdale Athletics</title><link rel="stylesheet" href="/style.css"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Edit schedules · Parkdale Athletics</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/refinement.css"></head>
 <body class="editor-page">
- <header><a href="/" class="back-link">← Athletics</a><span class="header-right">PARKDALE</span></header>
+ <header><a href="/" class="back-link">Back to Athletics</a><span class="header-right">PARKDALE</span></header>
  <main class="editor-main">
   <div class="content-heading"><h1>Edit schedules</h1><button id="lock-editor" class="refresh-games" hidden>Lock editor</button></div>
   <section id="unlock-panel" class="editor-panel">
@@ -16,14 +16,14 @@
     <p>If automatic updates are blocked, open the <a href="https://www.tdsb.on.ca/sports/sportsresults/Mode/Schedule/ShowAll/1/EducationUnitId/5550" target="_blank" rel="noopener noreferrer">official Parkdale schedule</a> in your browser. On your Mac, press Command + S and save as HTML. Upload that HTML file below.</p>
     <form id="scores-import-form"><label for="scores-html">Saved TDSB page<input id="scores-html" type="file" accept=".html,.htm,text/html" required></label><button type="submit" class="primary-button" id="import-scores">Import TDSB page</button></form>
     <p id="scores-import-status" class="editor-status" role="status" aria-live="polite"></p>
-    <a id="view-imported-scores" href="/?view=scores" hidden>View updated scores &amp; games ↗</a>
+    <a id="view-imported-scores" href="/?view=scores" hidden>View updated scores &amp; games</a>
     <p class="editor-hint">Only Parkdale games are imported. The calendar includes all saved dates, and the most recent game remains visible. Imports are labeled as a saved page, not a live connection. This replaces saved scores; events and tryouts are unchanged.</p>
    </details>
    <div class="editor-toolbar"><label for="category">Section<select id="category"><option value="intramurals">Events</option><option value="tryouts">Tryouts</option></select></label><button class="refresh-games" id="reload-list">Reload list</button></div>
    <div class="backup-toolbar"><button id="export-schedules" class="refresh-games">Download schedule backup</button><button id="import-schedules" class="refresh-games">Restore schedule backup</button><input id="backup-file" type="file" accept=".json,application/json" hidden><span>Restore replaces both events and tryouts.</span></div>
    <div class="editor-layout">
     <section class="editor-panel">
-     <div class="editor-panel-heading"><h2>Events</h2><button id="new-event" class="refresh-games">+ Add event</button></div>
+     <div class="editor-panel-heading"><h2>Events</h2><button id="new-event" class="refresh-games">Add event</button></div>
      <p class="editor-hint">Sample entries stay marked until you replace or delete them.</p>
      <div id="event-list"></div>
     </section>

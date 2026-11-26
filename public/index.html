@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Parkdale Athletics | Schedules, Tryouts &amp; Scores</title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/refinement.css">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -18,21 +19,21 @@
   <aside id="sidebar">
     <a class="brand" href="/" aria-label="Parkdale Athletics home"><span class="brand-icon brand-panther" aria-hidden="true"></span><span>PARKDALE<small>ATHLETICS</small></span></a>
     <nav aria-label="Main navigation">
-      <button class="nav-item active" data-tab="intramurals" aria-current="true"><span aria-hidden="true"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c8 1 11.8 4.8 12.8 12.8M5.6 18.4c1-8 4.8-11.8 12.8-12.8"/></svg></span>Events</button>
-      <button class="nav-item" data-tab="tryouts"><span aria-hidden="true">⚑</span>Tryouts</button>
-      <button class="nav-item" data-tab="scores"><span aria-hidden="true">◷</span>Scores &amp; games</button>
+      <button class="nav-item active" data-tab="intramurals" aria-current="true">Events</button>
+      <button class="nav-item" data-tab="tryouts">Tryouts</button>
+      <button class="nav-item" data-tab="scores">Scores &amp; games</button>
     </nav>
     <div class="sidebar-bottom">Parkdale Collegiate Institute<small>Toronto, Ontario</small></div>
   </aside>
   <div class="workspace">
-    <header><button id="menu-toggle" aria-controls="sidebar" aria-label="Toggle sidebar" aria-expanded="true">☰</button><span>Parkdale <b>/</b> Athletics</span><span class="header-right">PCI</span></header>
+    <header><button id="menu-toggle" aria-controls="sidebar" aria-label="Toggle sidebar" aria-expanded="true">Menu</button><span>Parkdale <b>/</b> Athletics</span><span class="header-right">PCI</span></header>
     <main>
       <section class="hero" aria-label="Parkdale Panthers">
         <div class="hero-copy"><div class="eyebrow">PARKDALE COLLEGIATE INSTITUTE</div><h1>Parkdale<br>Athletics</h1></div>
       </section>
       <section id="content" aria-live="polite"></section>
       <div id="app-update" class="app-update" role="status" hidden><span>A new version is available.</span><button id="update-app" type="button">Update app</button></div>
-      <footer><span>209 Jameson Avenue, Toronto</span><button id="install-app" class="install-app" type="button" hidden>Install app ↗</button><a href="/manage">Edit schedules ↗</a></footer>
+      <footer><span>209 Jameson Avenue, Toronto</span><button id="install-app" class="install-app" type="button" hidden>Install app</button><a href="/manage">Edit schedules</a></footer>
     </main>
   </div>
   <dialog id="install-help" aria-labelledby="install-title"><h2 id="install-title">Install Parkdale Athletics</h2><p id="install-instructions"></p><p>The app needs internet access for current schedules and scores.</p><button id="close-install-help" class="primary-button" type="button">Got it</button></dialog>
@@ -40,7 +41,7 @@
     <div class="map-heading"><h2 id="map-title">Game venue</h2><button id="close-game-map" type="button" aria-label="Close venue map">×</button></div>
     <p id="map-game-detail"></p><p id="map-address"></p>
     <div id="map-frame"></div>
-    <div class="map-footer"><span>Confirm the venue with your coach.</span><a id="open-game-maps" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a></div>
+    <div class="map-footer"><span>Confirm the venue with your coach.</span><a id="open-game-maps" target="_blank" rel="noopener noreferrer">Open in Google Maps</a></div>
   </dialog>
   <script src="/games.js"></script>
   <script src="/app.js"></script>
