@@ -88,3 +88,5 @@ Home treatment is based on the **actual venue**, not team ordering: a Parkdale s
 Upcoming calendar links include all saved future fixtures, even beyond the API’s two-week summary. Clicking an upcoming date moves to the correct month and selects that day. New data recentres an untouched calendar on the next game; explicit calendar navigation is preserved. If the imported file contains no future fixtures, no upcoming games are invented.
 
 Events and tryouts both support optional additional information (up to 2,000 characters), saved with the schedule and displayed below the event details.
+
+Events can span an inclusive start/end date range. Leave the end date blank for a single day. Times are optional; when supplied for a range, they apply each day. Editors can choose an optional sports or general event icon, including equipment drives, donations, and fundraisers. Icons appear only on the chosen event, not in sidebar navigation.

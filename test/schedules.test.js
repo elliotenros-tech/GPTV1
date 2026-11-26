@@ -63,3 +63,17 @@ test('event information persists across saves and clears, with a length limit',t
  assert.equal(createScheduleStore(file).read().intramurals.at(-1).information,'');
  assert.throws(()=>validateEvent({...example,information:'x'.repeat(2001)},'intramurals'),/information/);
 });
+
+test('date ranges, optional times and chosen icons persist and validate',t=>{
+ const directory=fs.mkdtempSync(path.join(os.tmpdir(),'parkdale-ranges-'));t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));
+ const file=path.join(directory,'schedules.json'),store=createScheduleStore(file);
+ const event={...example,sport:'Equipment drive',endDate:'2026-11-10',start:'',end:'',icon:'equipment'};
+ const added=store.change({revision:0,action:'upsert',category:'intramurals',event});
+ const saved=createScheduleStore(file).read().intramurals.at(-1);
+ for(const key of ['endDate','start','end','icon'])assert.equal(saved[key],event[key]);
+ const edited=store.change({revision:added.revision,action:'upsert',category:'intramurals',event:{...saved,endDate:'',start:'12:00',icon:''}}).intramurals.at(-1);
+ assert.equal(edited.endDate,'');assert.equal(edited.start,'12:00');assert.equal(edited.icon,'');
+ for(const change of [{endDate:'2026-11-02'},{endDate:'2026-02-30'},{icon:'invalid'},{start:'',end:'12:30'},{start:'99:00'}])assert.throws(()=>validateEvent({...event,...change},'intramurals'));
+ assert.equal(validateEvent({...event,endDate:event.date},'intramurals').endDate,event.date);
+ assert.equal(validateEvent({...example,start:undefined,end:undefined},'intramurals').start,'');
+});

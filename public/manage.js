@@ -2,6 +2,8 @@ const $=selector=>document.querySelector(selector);
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let editorToken='', saved=null, busy=false;
 const form=$('#event-form');
+for(const [value,[symbol,label]] of Object.entries(eventIcons))$('#icon').add(new Option(`${symbol} ${label}`,value));
+$('#date').addEventListener('change',()=>{$('#endDate').min=$('#date').value;});
 const category=()=>$('#category').value;
 function status(text,error=false){const notice=$('#editor-status');const changed=notice.textContent!==text;notice.textContent=text;notice.classList.toggle('error',error);if(text&&changed&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof notice.animate==='function')notice.animate([{opacity:.3,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:170,easing:'ease-out'});}
 async function request(url,options={}){
@@ -12,7 +14,7 @@ async function request(url,options={}){
 }
 function lock(){editorToken='';saved=null;$('#editor-workspace').hidden=true;$('#unlock-panel').hidden=false;$('#lock-editor').hidden=true;$('#editor-code').value='';}
 function resetForm(){
- form.reset();form.elements.id.value='';
+ form.reset();form.elements.id.value='';$('#endDate').removeAttribute('min');
  const tryout=category()==='tryouts';
  $('#tryout-fields').hidden=!tryout;$('#level').required=tryout;
  $('#level').disabled=!tryout;$('#teacher').disabled=!tryout;
@@ -23,7 +25,7 @@ function resetForm(){
 }
 function listEvents(){
  const items=[...(saved?.[category()]||[])].sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start));
- $('#event-list').innerHTML=items.length?items.map(event=>`<article class="editor-event"><div><strong>${escapeHtml(event.sport)}</strong>${event.sample?'<span class="sample-tag">Sample</span>':''}<p>${escapeHtml(event.date)} · ${escapeHtml(event.start)}–${escapeHtml(event.end)}</p><p>${escapeHtml(event.place)}${category()==='tryouts'?' · '+escapeHtml(event.level):''}</p></div><div class="event-actions"><button class="refresh-games" data-edit="${escapeHtml(event.id)}" aria-label="Edit ${escapeHtml(event.sport)} on ${escapeHtml(event.date)}">Edit</button><button class="delete-button" data-delete="${escapeHtml(event.id)}" aria-label="Delete ${escapeHtml(event.sport)} on ${escapeHtml(event.date)}">Delete</button></div></article>`).join(''):'<p class="editor-hint">No events. Add one using the form.</p>';
+ $('#event-list').innerHTML=items.length?items.map(event=>`<article class="editor-event"><div><strong>${escapeHtml(event.sport)}</strong>${event.sample?'<span class="sample-tag">Sample</span>':''}<p>${escapeHtml(event.date)}${event.endDate&&event.endDate!==event.date?' to '+escapeHtml(event.endDate):''}${event.start?' · '+escapeHtml(event.start)+(event.end?'–'+escapeHtml(event.end):''):''}</p><p>${escapeHtml(event.place)}${category()==='tryouts'?' · '+escapeHtml(event.level):''}</p></div><div class="event-actions"><button class="refresh-games" data-edit="${escapeHtml(event.id)}" aria-label="Edit ${escapeHtml(event.sport)} on ${escapeHtml(event.date)}">Edit</button><button class="delete-button" data-delete="${escapeHtml(event.id)}" aria-label="Delete ${escapeHtml(event.sport)} on ${escapeHtml(event.date)}">Delete</button></div></article>`).join(''):'<p class="editor-hint">No events. Add one using the form.</p>';
 }
 async function loadList(){saved=await request('/api/schedules');listEvents();}
 function setBusy(value){busy=value;$('#save-event').disabled=value;$('#category').disabled=value;$('#reload-list').disabled=value;$('#new-event').disabled=value;}
@@ -81,7 +83,7 @@ $('#event-list').addEventListener('click',async event=>{
 form.addEventListener('submit',async event=>{
  event.preventDefault();if(busy||!form.reportValidity())return;
  const input=Object.fromEntries(new FormData(form));
- if(input.end<=input.start){status('End time must be after start time.',true);return;}
+ if(input.end&&(!input.start||input.end<=input.start)){status('End time must be after start time.',true);return;}
  setBusy(true);
  try{saved=await request('/api/schedules',{method:'POST',body:JSON.stringify({revision:saved.revision,category:category(),action:'upsert',event:input})});listEvents();resetForm();status('Saved. The athletics page will show your changes.');}
  catch(error){status(error.message,true);}finally{setBusy(false);}
