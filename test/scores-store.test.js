@@ -41,3 +41,29 @@ test('Neon score storage uses a separate table and survives a new store instance
  await store.write({source:'import',games:[],importedAt:now().toISOString(),fetchedAt:null});
  const restarted=createScoresStore({sql});assert.equal((await restarted.read()).source,'import');
 });
+test('an in-flight older refresh cannot replace a newly imported page or its confirmation',async()=>{
+ let release,document=null;
+ const recent=html.replaceAll('November','December').replaceAll('October','November');
+ const storage={read:async()=>null,write:async value=>{document=structuredClone(value);}};
+ const service=createScoresService({storage,now:()=>new Date('2026-11-26T12:00:00-05:00'),loadLive:()=>new Promise(resolve=>{release=resolve;})});
+ const refresh=service();await new Promise(setImmediate);
+ const imported=await service.importHtml(recent);
+ assert.equal(imported.source,'import');assert(imported.scores.length>0);assert.equal(imported.coverage.lastDate,'2026-12-02');
+ release(html);await refresh;
+ const result=await service();assert.equal(result.source,'import');assert.equal(result.scores.length,imported.scores.length);assert.equal(document.source,'import');
+});
+test('a refresh write already in progress completes before the import is persisted',async()=>{
+ let release,document=null,writes=0;
+ const storage={read:async()=>null,write:async value=>{if(++writes===1)await new Promise(resolve=>{release=resolve;});document=structuredClone(value);}};
+ const service=createScoresService({storage,now,loadLive:async()=>html});
+ const refresh=service();while(!release)await new Promise(setImmediate);
+ const imported=service.importHtml(html);release();await refresh;await imported;
+ assert.equal(document.source,'import');assert.equal((await service()).source,'import');
+});
+test('imports are not overwritten by a new forced refresh during their database write',async()=>{
+ let release,calls=0;
+ const storage={read:async()=>null,write:async()=>new Promise(resolve=>{release=resolve;})};
+ const service=createScoresService({storage,now,loadLive:async()=>{calls++;return html;}});
+ const imported=service.importHtml(html);while(!release)await new Promise(setImmediate);
+ await service({force:true});assert.equal(calls,0);release();await imported;assert.equal((await service()).source,'import');
+});

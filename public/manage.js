@@ -30,10 +30,17 @@ function setBusy(value){busy=value;$('#save-event').disabled=value;$('#category'
 $('#scores-import-form').addEventListener('submit',async event=>{
  event.preventDefault();if(busy)return;
  const file=$('#scores-html').files[0];if(!file)return;
- if(file.size>1500000){status('Choose an HTML page smaller than 1.5 MB.',true);return;}
+ const notice=$('#scores-import-status');notice.textContent='';notice.classList.remove('error');$('#view-imported-scores').hidden=true;
+ if(file.size>1500000){notice.textContent='Choose an HTML page smaller than 1.5 MB.';notice.classList.add('error');return;}
  setBusy(true);$('#import-scores').disabled=true;$('#import-scores').textContent='Importing…';
- try{const result=await request('/api/editor/scores-import',{method:'POST',body:JSON.stringify({html:await file.text()})});status(`Imported ${result.imported} Parkdale games. ${result.scores.length} scores and ${result.upcoming.length} upcoming games are in the current two-week windows.`);$('#scores-html').value='';}
- catch(error){status(error.message,true);}finally{setBusy(false);$('#import-scores').disabled=false;$('#import-scores').textContent='Import TDSB page';}
+ try{const result=await request('/api/editor/scores-import',{method:'POST',body:JSON.stringify({html:await file.text()})});
+  const range=result.coverage?.firstDate?` The file contains dates from ${result.coverage.firstDate} to ${result.coverage.lastDate}.`:'';
+  const empty=!result.scores.length&&!result.upcoming.length?' No scored results or upcoming games match these windows.':'';
+  const unreported=result.unreportedCount?` ${result.unreportedCount} past games in this period have no posted score.`:'';
+  notice.textContent=`Imported ${result.imported} Parkdale games.${range} Showing ${result.scores.length} scores (${result.from} to ${result.today}) and ${result.upcoming.length} upcoming games (through ${result.through}).${empty}${unreported}`;
+  if(typeof BroadcastChannel!=='undefined'){const channel=new BroadcastChannel('parkdale-scores');channel.postMessage('updated');channel.close();}
+  $('#view-imported-scores').hidden=false;$('#scores-html').value='';
+ }catch(error){notice.textContent=error.message;notice.classList.add('error');if($('#editor-workspace').hidden)status(error.message,true);}finally{setBusy(false);$('#import-scores').disabled=false;$('#import-scores').textContent='Import TDSB page';}
 });
 $('#export-schedules').addEventListener('click',async()=>{
  if(busy)return;setBusy(true);

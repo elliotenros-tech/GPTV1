@@ -1,5 +1,6 @@
 let schedules = null, schedulesError = false;
-let tab = 'intramurals'; let filter = 'All sports';
+const requestedView=new URLSearchParams(location.search).get('view');
+let tab=['intramurals','tryouts','scores'].includes(requestedView)?requestedView:'intramurals'; let filter = 'All sports';
 let gameFeed = null, gamesLoading = false, gamesError = false, gamesLoadedAt = 0;
 const content = document.querySelector('#content');
 const escapeText = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -75,7 +76,7 @@ async function loadSchedules(){
  catch{schedulesError=true;}
  if(tab!=='scores')render();
 }
-function setTab(next){const changed=tab!==next;tab=next;filter='All sports';document.querySelectorAll('[data-tab]').forEach(x=>{x.classList.toggle('active',x.dataset.tab===tab);if(x.dataset.tab===tab)x.setAttribute('aria-current','true');else x.removeAttribute('aria-current');});render(changed);if(next==='scores')loadGames();if(innerWidth<760){document.body.classList.remove('mobile-open');syncSidebar();document.querySelector('#menu-toggle').focus();}}
+function setTab(next){const changed=tab!==next;tab=next;filter='All sports';document.querySelectorAll('[data-tab]').forEach(x=>{x.classList.toggle('active',x.dataset.tab===tab);if(x.dataset.tab===tab)x.setAttribute('aria-current','true');else x.removeAttribute('aria-current');});render(changed);if(next==='scores')loadGames(true);if(innerWidth<760){document.body.classList.remove('mobile-open');syncSidebar();document.querySelector('#menu-toggle').focus();}}
 document.querySelectorAll('[data-tab]').forEach(x=>x.addEventListener('click',()=>setTab(x.dataset.tab)));
 function syncSidebar(){const expanded=innerWidth<760?document.body.classList.contains('mobile-open'):!document.body.classList.contains('sidebar-collapsed');document.querySelector('#sidebar').inert=!expanded;document.querySelector('#menu-toggle').setAttribute('aria-expanded',String(expanded));}
 document.querySelector('#menu-toggle').addEventListener('click',()=>{document.body.classList.toggle(innerWidth<760?'mobile-open':'sidebar-collapsed');syncSidebar();});
@@ -83,7 +84,11 @@ window.addEventListener('resize',syncSidebar);
 syncSidebar();
 render();
 loadSchedules();
-window.addEventListener('focus',loadSchedules);
+if(tab==='scores')setTab('scores');
+window.addEventListener('focus',()=>{loadSchedules();if(tab==='scores')loadGames(true);});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tab==='scores')loadGames(true);});
+window.addEventListener('pageshow',event=>{if(event.persisted&&tab==='scores')loadGames(true);});
+if(typeof BroadcastChannel!=='undefined'){const scoreUpdates=new BroadcastChannel('parkdale-scores');scoreUpdates.addEventListener('message',event=>{if(event.data==='updated'){gamesLoadedAt=0;if(tab==='scores')loadGames(true);}});}
 setInterval(()=>{if(tab!=='scores')loadSchedules();},60000);
 setInterval(()=>{if(tab==='scores')loadGames(true);},15*60*1000);
 
