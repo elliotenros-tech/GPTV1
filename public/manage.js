@@ -35,7 +35,7 @@ $('#scores-import-form').addEventListener('submit',async event=>{
  setBusy(true);$('#import-scores').disabled=true;$('#import-scores').textContent='Importing…';
  try{const result=await request('/api/editor/scores-import',{method:'POST',body:JSON.stringify({html:await file.text()})});
   const range=result.coverage?.firstDate?` The file contains dates from ${result.coverage.firstDate} to ${result.coverage.lastDate}.`:'';
-  const empty=!result.scores.length&&!result.upcoming.length?' No scored results or upcoming games match these windows.':'';
+  const empty=!result.scores.length&&!result.upcoming.length?' No games match the two-week windows; older games remain available in the calendar.':'';
   const unreported=result.unreportedCount?` ${result.unreportedCount} past games in this period have no posted score.`:'';
   notice.textContent=`Imported ${result.imported} Parkdale games.${range} Showing ${result.scores.length} scores (${result.from} to ${result.today}) and ${result.upcoming.length} upcoming games (through ${result.through}).${empty}${unreported}`;
   if(typeof BroadcastChannel!=='undefined'){const channel=new BroadcastChannel('parkdale-scores');channel.postMessage('updated');channel.close();}

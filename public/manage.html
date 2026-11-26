@@ -17,7 +17,7 @@
     <form id="scores-import-form"><label for="scores-html">Saved TDSB page<input id="scores-html" type="file" accept=".html,.htm,text/html" required></label><button type="submit" class="primary-button" id="import-scores">Import TDSB page</button></form>
     <p id="scores-import-status" class="editor-status" role="status" aria-live="polite"></p>
     <a id="view-imported-scores" href="/?view=scores" hidden>View updated scores &amp; games ↗</a>
-    <p class="editor-hint">Only Parkdale games are imported. The public page still shows the past and next 14 days and labels this as a page import, not a live connection. This replaces saved scores; events and tryouts are unchanged.</p>
+    <p class="editor-hint">Only Parkdale games are imported. The calendar includes all saved dates, and the most recent game remains visible. Imports are labeled as a saved page, not a live connection. This replaces saved scores; events and tryouts are unchanged.</p>
    </details>
    <div class="editor-toolbar"><label for="category">Section<select id="category"><option value="intramurals">Events</option><option value="tryouts">Tryouts</option></select></label><button class="refresh-games" id="reload-list">Reload list</button></div>
    <div class="backup-toolbar"><button id="export-schedules" class="refresh-games">Download schedule backup</button><button id="import-schedules" class="refresh-games">Restore schedule backup</button><input id="backup-file" type="file" accept=".json,application/json" hidden><span>Restore replaces both events and tryouts.</span></div>
