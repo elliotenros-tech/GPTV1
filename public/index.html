@@ -4,8 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ed2424">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Parkdale Athletics">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Parkdale Athletics | Schedules, Tryouts &amp; Scores</title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
 </head>
 <body>
   <aside id="sidebar">
@@ -24,10 +30,13 @@
         <div class="hero-copy"><div class="eyebrow">PARKDALE COLLEGIATE INSTITUTE</div><h1>Parkdale<br>Athletics</h1></div>
       </section>
       <section id="content" aria-live="polite"></section>
-      <footer><span>209 Jameson Avenue, Toronto</span><a href="/manage">Edit schedules ↗</a></footer>
+      <div id="app-update" class="app-update" role="status" hidden><span>A new version is available.</span><button id="update-app" type="button">Update app</button></div>
+      <footer><span>209 Jameson Avenue, Toronto</span><button id="install-app" class="install-app" type="button" hidden>Install app ↗</button><a href="/manage">Edit schedules ↗</a></footer>
     </main>
   </div>
+  <dialog id="install-help" aria-labelledby="install-title"><h2 id="install-title">Install Parkdale Athletics</h2><p id="install-instructions"></p><p>The app needs internet access for current schedules and scores.</p><button id="close-install-help" class="primary-button" type="button">Got it</button></dialog>
   <script src="/app.js"></script>
+  <script src="/pwa.js"></script>
   <script type="module" src="/realtime.js"></script>
 </body>
 </html>

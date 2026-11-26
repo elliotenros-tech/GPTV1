@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Parkdale Athletics",
+  "short_name": "Parkdale",
+  "description": "Parkdale Collegiate Institute events, tryouts, and game scores.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f5f3",
+  "theme_color": "#ed2424",
+  "lang": "en-CA",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

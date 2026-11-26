@@ -2,6 +2,12 @@
 
 A responsive athletics hub for Parkdale Collegiate Institute, with intramural schedules, tryouts, and recent scores. Includes a collapsible sidebar and sport filters.
 
+## Install on a phone
+
+After deploying the latest code to the HTTPS website, open it in the phone's browser. On iPhone, use Safari → Share → Add to Home Screen (enable Open as Web App if offered). On Android, use Chrome → Install app or Add to Home screen. The footer's **Install app** button either opens Chrome's installation prompt or shows these instructions. The installed app uses the same hosted schedules and editor.
+
+The manifest supplies standalone display mode, school colors and local panther icons (including Apple and maskable sizes). A service worker serves a dedicated offline screen if navigation fails. It does not cache live schedules, scores, editor pages, API responses, credentials or Realtime capabilities. Internet access remains necessary for current data and edits. A new worker shows **Update app** instead of forcing a reload while the user is viewing the page. Free-host cold-start delays still apply. This is a home-screen web app, not an App Store or Play Store listing.
+
 ## Run
 
 Requires Node.js 22 or later (Node.js LTS recommended).
