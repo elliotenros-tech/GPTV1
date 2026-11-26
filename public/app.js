@@ -6,20 +6,12 @@ const content = document.querySelector('#content');
 const escapeText = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const gameDate = date => new Intl.DateTimeFormat('en-CA',{month:'short',day:'numeric',year:'numeric',timeZone:'America/Toronto'}).format(new Date(date+'T12:00:00Z'));
 function renderGames() {
- const refresh = `<button id="refresh-games" class="refresh-games" ${gamesLoading?'disabled':''}>${gamesLoading?'Checking…':'Refresh games ↻'}</button>`;
- if (!gameFeed) return `<div class="feed-status"><p>${gamesError?'Game information couldn’t be loaded. Please try again.':'Loading Parkdale games…'}</p>${refresh}</div>`;
- const sourceDate = gameFeed.fetchedAt || gameFeed.importedAt;
- const label = gameFeed.source==='live' ? (gameFeed.warning?'Saved TDSB results · Refresh failed':'Retrieved from TDSB') : gameFeed.source==='import'?'Imported TDSB page · Not live':'Saved TDSB snapshot · Not live';
- const dateLabel = sourceDate ? new Intl.DateTimeFormat('en-CA',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Toronto'}).format(new Date(sourceDate)) : '';
- const connection=gameFeed.refresh?.error;
- const retryAt=gameFeed.refresh?.manualAvailableAt;
- const retryTime=retryAt?new Intl.DateTimeFormat('en-CA',{hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:'America/Toronto'}).format(new Date(retryAt)):'';
- const diagnostic=connection?`<p class="connection-message">${escapeText(connection.message)} <span>(${escapeText(connection.code)})</span></p>`:'';
- const deferred=gameFeed.refresh?.deferred?`<p>Checked recently. A new manual check is available at ${escapeText(retryTime)}.</p>`:'';
- const source = `<div class="feed-status"><div><strong>${label}</strong><p>${gameFeed.source==='live'?'Last successful check':'Imported'} ${escapeText(dateLabel)} · Toronto time</p>${gameFeed.source!=='live'?'<p>Original page date unknown. Confirm updates with TDSB.</p>':''}<a href="https://www.tdsb.on.ca/sports/sportsresults/Mode/Schedule/ShowAll/1/EducationUnitId/5550" target="_blank" rel="noopener noreferrer">View official TDSB schedule ↗</a>${diagnostic}${deferred}</div>${refresh}</div>`;
- const warning = gamesError ? 'The latest request failed. Previously loaded information is shown.' : gameFeed.warning;
- return source + (warning?`<div class="sample-notice" role="status">${escapeText(warning)}</div>`:'')+(gameFeed.storageWarning?`<div class="sample-notice" role="status">${escapeText(gameFeed.storageWarning)}</div>`:'')+renderGameHub();
+ if(!gameFeed)return `<div class="games-loading"><p>${gamesError?'Games couldn’t be loaded. Please try again.':'Loading games…'}</p>${gamesError?'<button id="retry-games" type="button" class="refresh-games">Try again</button>':''}</div>`;
+ const saved=gameFeed.source!=='live'||Boolean(gameFeed.warning)||gamesError;
+ const source=saved?'Saved TDSB schedule':'TDSB schedule';
+ return renderGameHub()+`<p class="game-source">${source} · <a href="https://www.tdsb.on.ca/sports/sportsresults/Mode/Schedule/ShowAll/1/EducationUnitId/5550" target="_blank" rel="noopener noreferrer">Official TDSB page ↗</a></p>`+(gameFeed.storageWarning?`<p class="game-source">${escapeText(gameFeed.storageWarning)}</p>`:'');
 }
+
 async function loadGames(force = false, manual = false) {
  if (gamesLoading || (!force && gameFeed && Date.now()-gamesLoadedAt<60000)) return;
  const firstLoad=!gameFeed;
@@ -61,7 +53,7 @@ function render(animate=false) {
  }
  if(tab==='scores'&&gameFeed)bindGameHub();
  document.querySelector('#retry-schedules')?.addEventListener('click',loadSchedules);
- document.querySelector('#refresh-games')?.addEventListener('click',()=>loadGames(true,true));
+ document.querySelector('#retry-games')?.addEventListener('click',()=>loadGames(true,true));
  document.querySelector('#sport-filter')?.addEventListener('change',e=>{filter=e.target.value;render(true)});
  if(animate)animateContent();
 }

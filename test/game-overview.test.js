@@ -31,3 +31,9 @@ test('missing venues get no map; game identities survive reordering',()=>{
  const forward=gameOverview(games).games.map(game=>game.id).sort(),reverse=gameOverview([...games].reverse()).games.map(game=>game.id).sort();
  assert.deepEqual(forward,reverse);
 });
+test('the calendar upcoming list includes future games beyond the two-week summary',()=>{
+ const future={...games[0],date:'2026-12-20',hasScore:false,parkdaleScore:null,opponentScore:null};
+ const overview=gameOverview([...games,future],new Date('2026-11-26T12:00:00-05:00'));
+ assert.equal(overview.nextGame.date,'2026-12-20');assert.equal(overview.futureGames.length,1);
+ assert(overview.games.some(game=>game.date==='2026-12-20'));
+});
