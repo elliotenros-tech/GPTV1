@@ -27,6 +27,14 @@ function listEvents(){
 }
 async function loadList(){saved=await request('/api/schedules');listEvents();}
 function setBusy(value){busy=value;$('#save-event').disabled=value;$('#category').disabled=value;$('#reload-list').disabled=value;$('#new-event').disabled=value;}
+$('#scores-import-form').addEventListener('submit',async event=>{
+ event.preventDefault();if(busy)return;
+ const file=$('#scores-html').files[0];if(!file)return;
+ if(file.size>1500000){status('Choose an HTML page smaller than 1.5 MB.',true);return;}
+ setBusy(true);$('#import-scores').disabled=true;$('#import-scores').textContent='Importing…';
+ try{const result=await request('/api/editor/scores-import',{method:'POST',body:JSON.stringify({html:await file.text()})});status(`Imported ${result.imported} Parkdale games. ${result.scores.length} scores and ${result.upcoming.length} upcoming games are in the current two-week windows.`);$('#scores-html').value='';}
+ catch(error){status(error.message,true);}finally{setBusy(false);$('#import-scores').disabled=false;$('#import-scores').textContent='Import TDSB page';}
+});
 $('#export-schedules').addEventListener('click',async()=>{
  if(busy)return;setBusy(true);
  try{await loadList();const url=URL.createObjectURL(new Blob([JSON.stringify(saved,null,2)+'\n'],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='parkdale-schedules-backup.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('Backup downloaded. Keep a copy before moving the website.');}

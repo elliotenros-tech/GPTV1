@@ -6,5 +6,7 @@ node_modules/
 *.log
 data/schedules.local.json
 data/schedules.local.json.*.tmp
+data/scores.local.json
+data/scores.local.json.*.tmp
 .neon
 /public/realtime.js

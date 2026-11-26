@@ -26,10 +26,16 @@ async function readBody(req) {
   try{return JSON.parse(body);}catch{throw Object.assign(Error('Invalid form data.'),{status:400});}
 }
 const { createScoresService } = require('./lib/scores-service');
-const getScores = createScoresService();
+const getScores = createScoresService({storage:require('./lib/scores-store').createScoresStore()});
 const root = path.join(__dirname, 'public');
 http.createServer(async (req,res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;
+  if(pathname==='/api/editor/scores-import'){
+    if(req.method!=='POST')return json(res,405,{error:'Method not allowed.'});
+    if(!isEditor(req))return json(res,401,{error:'Editor access required.'});
+    try{const body=await readBody(req);return json(res,200,await getScores.importHtml(body?.html));}
+    catch(error){return json(res,error.status||503,{error:error.status?error.message:'Scores could not be imported. Please try again.'});}
+  }
   if(pathname==='/api/health'){
     try{await schedules.read();return json(res,200,{status:'ok'});}catch{return json(res,503,{status:'unavailable'});}
   }
