@@ -8,6 +8,7 @@ Requires Node.js 22 or later (Node.js LTS recommended).
 
 ```sh
 npm ci
+npm run build
 npm run dev
 ```
 
@@ -53,3 +54,7 @@ The cloud workspace’s network policy is separate from your Mac’s. A proxy de
 Follow [DEPLOYMENT.md](DEPLOYMENT.md) for the prepared Render Free + Neon Free setup. `render.yaml` supplies the web service settings; you must connect the hosting accounts and enter the private database connection string in Render. Production startup requires a configured editor code and persistent storage. With `DATABASE_URL` configured, events are stored in Neon instead of a temporary server file.
 
 Use **Download schedule backup** on your Mac’s editor and **Restore schedule backup** on the online editor to transfer your events and tryouts. Restore requires the editor code, validates every event, asks for confirmation and replaces both sections. Keep a backup before restoring. Source code being on GitHub does not mean a public site has been deployed.
+
+## Neon project services
+
+See [NEON_SETUP.md](NEON_SETUP.md) for the linked project, provisioning commands, pulled variables, optional AI notice drafting, Realtime schedule subscriptions and the live `npm run check:neon` verification. Build with `npm run build` before `npm start`. Local `.env.local` / `.env` files load automatically and remain ignored by Git. The cloud setup is currently blocked before authentication by its Neon network policy; no remote service verification is claimed.

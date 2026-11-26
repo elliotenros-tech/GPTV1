@@ -75,3 +75,5 @@ loadSchedules();
 window.addEventListener('focus',loadSchedules);
 setInterval(()=>{if(tab!=='scores')loadSchedules();},60000);
 setInterval(()=>{if(tab==='scores')loadGames(true);},15*60*1000);
+
+window.addEventListener('parkdale:schedules',event=>{const data=event.detail;if(!Array.isArray(data?.intramurals)||!Array.isArray(data?.tryouts))return;if(schedules&&data.revision<=schedules.revision)return;schedules=data;schedulesError=false;if(tab!=='scores')render();});

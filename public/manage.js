@@ -72,3 +72,12 @@ form.addEventListener('submit',async event=>{
  catch(error){status(error.message,true);}finally{setBusy(false);}
 });
 resetForm();
+
+$('#draft-tryout').addEventListener('click',async()=>{
+ if(busy||category()!=='tryouts'||!form.reportValidity())return;
+ if(!confirm('Generate a draft using your Neon AI Gateway credits?'))return;
+ setBusy(true);$('#draft-tryout').disabled=true;
+ try{const result=await request('/api/editor/tryout-draft',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(form)))});$('#information').value=result.text;status('Draft added. Review it, then save the event.');}
+ catch(error){status(error.message,true);}
+ finally{setBusy(false);$('#draft-tryout').disabled=false;}
+});

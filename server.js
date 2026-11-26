@@ -1,3 +1,4 @@
+require('./lib/load-env');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -6,6 +7,8 @@ const { createScheduleStore } = require('./lib/schedules');
 const { createDatabaseScheduleStore } = require('./lib/database-schedules');
 if(process.env.NODE_ENV==='production'&&(!process.env.ATHLETICS_EDITOR_CODE||(!process.env.DATABASE_URL&&!process.env.SCHEDULES_FILE)))throw Error('Production requires ATHLETICS_EDITOR_CODE and persistent schedule storage (DATABASE_URL or SCHEDULES_FILE).');
 const schedules = process.env.DATABASE_URL ? createDatabaseScheduleStore() : createScheduleStore();
+const {createNeonServices}=require('./lib/neon-services');
+const neonServices=createNeonServices();
 const editorCode = process.env.ATHLETICS_EDITOR_CODE || crypto.randomBytes(12).toString('base64url');
 if(editorCode.length<12)throw Error('ATHLETICS_EDITOR_CODE must be at least 12 characters.');
 function isEditor(req) {
@@ -33,6 +36,17 @@ http.createServer(async (req,res) => {
   if(pathname==='/api/editor/session'){
     if(req.method!=='POST')return json(res,405,{error:'Method not allowed.'});
     return isEditor(req)?json(res,200,{ok:true}):json(res,401,{error:'Incorrect editor access code.'});
+  }
+  if(pathname==='/api/editor/tryout-draft'){
+    if(req.method!=='POST')return json(res,405,{error:'Method not allowed.'});
+    if(!isEditor(req))return json(res,401,{error:'Editor access required.'});
+    try{return json(res,200,{text:await neonServices.draftTryout(await readBody(req))});}
+    catch(error){return json(res,error.status||503,{error:error.status?error.message:'AI drafting is temporarily unavailable.'});}
+  }
+  if(pathname==='/api/schedules/live'){
+    if(req.method!=='GET')return json(res,405,{error:'Method not allowed.'});
+    try{await schedules.read();return json(res,200,await neonServices.sealSchedules());}
+    catch{return json(res,503,{error:'Live schedule updates are unavailable. Scheduled refresh remains active.'});}
   }
   if(pathname==='/api/schedules'){
     try{

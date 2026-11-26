@@ -3,7 +3,7 @@ services:
     name: parkdale-athletics
     runtime: node
     plan: free
-    buildCommand: npm ci && npm test
+    buildCommand: npm ci --include=dev && npm run build && npm test
     startCommand: npm start
     healthCheckPath: /api/health
     autoDeploy: false

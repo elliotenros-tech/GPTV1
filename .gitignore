@@ -1,6 +1,10 @@
 node_modules/
 .DS_Store
 .env
+.env.local
+.env.*.local
 *.log
 data/schedules.local.json
 data/schedules.local.json.*.tmp
+.neon
+/public/realtime.js
