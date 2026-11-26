@@ -8,7 +8,7 @@ After deploying the latest code to the HTTPS website, open it in the phone's bro
 
 The manifest supplies standalone display mode, school colors and local panther icons (including Apple and maskable sizes). A service worker serves a dedicated offline screen if navigation fails. It does not cache live schedules, scores, editor pages, API responses, credentials or Realtime capabilities. Internet access remains necessary for current data and edits. A new worker shows **Update app** instead of forcing a reload while the user is viewing the page. Free-host cold-start delays still apply. This is a home-screen web app, not an App Store or Play Store listing.
 
-Opening the installed app on a phone shows a full-body panther leaping in from off-screen, landing, then revealing the school logo and title. It clears after about 2.2 seconds without waiting for data. Regular browser visits and desktop windows do not show it; reduced-motion preferences skip it entirely. This runs after the phone's own native launch screen, which the website cannot animate or replace.
+Opening the installed app on a phone shows a full-body panther leaping in from off-screen, settling smoothly, then revealing the school logo and title. It clears after about 2 seconds without waiting for data. Regular browser visits and desktop windows do not show it; reduced-motion preferences skip it entirely. This runs after the phone's own native launch screen, which the website cannot animate or replace.
 
 ## Run
 
