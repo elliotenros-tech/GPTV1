@@ -17,16 +17,16 @@ The server listens on port 3000, or the `PORT` environment variable. Run `npm te
 
 Initial intramural schedules and tryouts are illustrative sample data. Each sample event is marked individually. Replace or delete these using the editor before public use. Editing an event marks that event as school-provided; untouched sample events keep their labels. Intramurals contain no teacher field; tryouts have a required level and optional teacher.
 
-## Edit intramurals and tryouts
+## Edit events and tryouts
 
 1. Start the app with `npm run dev`.
 2. Open the app and click **Edit schedules** in the footer (or visit `/manage`).
 3. Copy the **Editor access code** shown in Terminal into the unlock form. This code is generated at startup and changes when the app restarts. It is kept in memory in the editor page, not in browser storage. Reloading the page locks the editor.
-4. Choose Intramurals or Tryouts. Fill out the sport, date, start and end times, and location. Intramurals have optional format/grades; tryouts have level, optional teacher, Google Classroom code, and additional information. Classroom codes and notes are visible to anyone who can view the app. Click **Save event**. Use Edit or Delete beside an existing event to change it. Deletion asks for confirmation.
+4. Choose Events or Tryouts. Fill out the sport, date, start and end times, and location. Intramurals have optional format/grades; tryouts have level, optional teacher, Google Classroom code, and additional information. Classroom codes and notes are visible to anyone who can view the app. Click **Save event**. Use Edit or Delete beside an existing event to change it. Deletion asks for confirmation.
 
 Changes are saved on the server and survive restarts. On macOS they live at `~/Library/Application Support/ParkdaleAthletics/schedules.json`, outside the downloaded project, so fresh downloads retain your edits. On other platforms the default is `data/schedules.local.json` (ignored by Git). Back up this file to preserve your schedules. The optional `SCHEDULES_FILE` variable overrides the storage location. Public schedule pages reload after returning to the browser tab and every minute while viewing schedules; a normal refresh also retrieves saved changes.
 
-To reuse an editor code across restarts, configure `ATHLETICS_EDITOR_CODE` securely in your hosting environment (at least 12 characters). Do not commit codes. Codes authorize all schedule edits, so share them only with editors. For public hosting, use HTTPS and persistent disk storage for `SCHEDULES_FILE`; this local app does not deploy or sync edits to GitHub. A separate deployment has its own schedule file unless shared persistent storage is configured. Concurrent edits from stale windows are rejected; reload the list before saving again. An unreadable/corrupt save produces an error rather than silently resetting the schedule.
+To reuse an editor code across restarts, configure `ATHLETICS_EDITOR_CODE` securely in your hosting environment (at least 12 characters). Do not commit codes. Codes authorize all schedule edits, so share them only with editors. For public hosting, use HTTPS and the Neon database (`DATABASE_URL`), or a persistent disk for `SCHEDULES_FILE`. Online and local schedules are separate until you transfer a backup. Edits do not sync to GitHub. Concurrent edits from stale windows are rejected; reload the list before saving again. An unreadable/corrupt save produces an error rather than silently resetting the schedule.
 
 ## TDSB scores and upcoming games
 
@@ -47,3 +47,9 @@ The red and black banner includes an illustration of Parkdale’s school frontag
 In the app directory, run `npm run check:scores`. It requests the actual TDSB page without using the bundled snapshot or the app cache, then parses and filters it. A successful check prints `LIVE CONNECTION WORKS` and current game counts. A failed check exits nonzero and distinguishes HTTP denial/rate limits, timeout, DNS, certificate errors, other connection failures, and unrecognized page markup. It does not disable TLS verification. The app API also includes safe diagnostic metadata under `refresh`, without credentials or raw upstream errors.
 
 The cloud workspace’s network policy is separate from your Mac’s. A proxy denial here does not establish whether your Mac can fetch TDSB. Run the check on the machine that actually serves the app. If that works but the app remains in snapshot mode, stop it and run `unset TDSB_MODE` followed by `npm run dev` in the same Terminal window. TDSB must post a score before it can appear; automatic updates fetch their published page, not a live game feed.
+
+## Publish the website
+
+Follow [DEPLOYMENT.md](DEPLOYMENT.md) for the prepared Render Free + Neon Free setup. `render.yaml` supplies the web service settings; you must connect the hosting accounts and enter the private database connection string in Render. Production startup requires a configured editor code and persistent storage. With `DATABASE_URL` configured, events are stored in Neon instead of a temporary server file.
+
+Use **Download schedule backup** on your Mac’s editor and **Restore schedule backup** on the online editor to transfer your events and tryouts. Restore requires the editor code, validates every event, asks for confirmation and replaces both sections. Keep a backup before restoring. Source code being on GitHub does not mean a public site has been deployed.

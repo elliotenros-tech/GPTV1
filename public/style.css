@@ -17,3 +17,4 @@ h1,h2,h3,h4,h5,h6,.brand,.score-top{font-family:'Montserrat',Arial,sans-serif}.b
 .feed-status .connection-message{color:#a03030;max-width:560px}.connection-message>span{font-size:9px;font-weight:600}
 
 .hero h1{font-size:clamp(38px,4vw,52px);line-height:1.12;letter-spacing:-1.3px;margin-top:18px}.hero-copy{max-width:56%}@media(max-width:760px){.hero h1{font-size:clamp(27px,7.5vw,34px);letter-spacing:-.8px}.hero-copy{max-width:70%}}
+.backup-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}.backup-toolbar>span{font-size:11px;color:#7b8870}

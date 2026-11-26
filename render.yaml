@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: parkdale-athletics
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm test
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: ATHLETICS_EDITOR_CODE
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false

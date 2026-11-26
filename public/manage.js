@@ -27,6 +27,21 @@ function listEvents(){
 }
 async function loadList(){saved=await request('/api/schedules');listEvents();}
 function setBusy(value){busy=value;$('#save-event').disabled=value;$('#category').disabled=value;$('#reload-list').disabled=value;$('#new-event').disabled=value;}
+$('#export-schedules').addEventListener('click',async()=>{
+ if(busy)return;setBusy(true);
+ try{await loadList();const url=URL.createObjectURL(new Blob([JSON.stringify(saved,null,2)+'\n'],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='parkdale-schedules-backup.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('Backup downloaded. Keep a copy before moving the website.');}
+ catch(error){status(error.message,true);}finally{setBusy(false);}
+});
+$('#import-schedules').addEventListener('click',()=>{if(!busy)$('#backup-file').click();});
+$('#backup-file').addEventListener('change',async event=>{
+ const file=event.target.files[0];if(!file)return;
+ if(busy){event.target.value='';return;}
+ if(file.size>1500000){status('Backup is too large. Maximum size is 1.5 MB.',true);event.target.value='';return;}
+ if(!confirm('Replace all events and tryouts with this backup? Download a backup first to keep the current schedule.')){event.target.value='';return;}
+ setBusy(true);
+ try{const backup=JSON.parse(await file.text());saved=await request('/api/schedules',{method:'POST',body:JSON.stringify({revision:saved.revision,action:'import',backup})});listEvents();resetForm();status('Backup restored. Both sections are now updated.');}
+ catch(error){status(error instanceof SyntaxError?'This is not a valid JSON backup.':error.message,true);}finally{event.target.value='';setBusy(false);}
+});
 $('#unlock-form').addEventListener('submit',async event=>{
  event.preventDefault();editorToken=$('#editor-code').value.trim();
  try{await request('/api/editor/session',{method:'POST'});await loadList();$('#unlock-panel').hidden=true;$('#editor-workspace').hidden=false;$('#lock-editor').hidden=false;$('#editor-code').value='';resetForm();status('');}

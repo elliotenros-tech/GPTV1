@@ -9,6 +9,7 @@
     "check:scores": "node scripts/check-scores.js"
   },
   "dependencies": {
+    "@neondatabase/serverless": "1.2.0",
     "cheerio": "1.1.2",
     "undici": "7.30.1"
   },

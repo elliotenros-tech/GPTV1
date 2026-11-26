@@ -3,7 +3,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { createScheduleStore } = require('./lib/schedules');
-const schedules = createScheduleStore();
+const { createDatabaseScheduleStore } = require('./lib/database-schedules');
+if(process.env.NODE_ENV==='production'&&(!process.env.ATHLETICS_EDITOR_CODE||(!process.env.DATABASE_URL&&!process.env.SCHEDULES_FILE)))throw Error('Production requires ATHLETICS_EDITOR_CODE and persistent schedule storage (DATABASE_URL or SCHEDULES_FILE).');
+const schedules = process.env.DATABASE_URL ? createDatabaseScheduleStore() : createScheduleStore();
 const editorCode = process.env.ATHLETICS_EDITOR_CODE || crypto.randomBytes(12).toString('base64url');
 if(editorCode.length<12)throw Error('ATHLETICS_EDITOR_CODE must be at least 12 characters.');
 function isEditor(req) {
@@ -17,7 +19,7 @@ function json(res,status,data) {
 }
 async function readBody(req) {
   let body='';
-  for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>20000)throw Object.assign(Error('Request too large.'),{status:413});}
+  for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>2000000)throw Object.assign(Error('Request too large.'),{status:413});}
   try{return JSON.parse(body);}catch{throw Object.assign(Error('Invalid form data.'),{status:400});}
 }
 const { createScoresService } = require('./lib/scores-service');
@@ -25,18 +27,21 @@ const getScores = createScoresService();
 const root = path.join(__dirname, 'public');
 http.createServer(async (req,res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;
+  if(pathname==='/api/health'){
+    try{await schedules.read();return json(res,200,{status:'ok'});}catch{return json(res,503,{status:'unavailable'});}
+  }
   if(pathname==='/api/editor/session'){
     if(req.method!=='POST')return json(res,405,{error:'Method not allowed.'});
-    return isEditor(req)?json(res,200,{ok:true}):json(res,401,{error:'Incorrect editor code. Check the code in Terminal.'});
+    return isEditor(req)?json(res,200,{ok:true}):json(res,401,{error:'Incorrect editor access code.'});
   }
   if(pathname==='/api/schedules'){
     try{
-      if(req.method==='GET')return json(res,200,schedules.read());
+      if(req.method==='GET')return json(res,200,await schedules.read());
       if(req.method!=='POST')return json(res,405,{error:'Method not allowed.'});
-      if(!isEditor(req))return json(res,401,{error:'Editor access expired. Unlock with the current code from Terminal.'});
+      if(!isEditor(req))return json(res,401,{error:'Editor access expired. Unlock with the current editor code.'});
       const body=await readBody(req);
       if(!body||typeof body!=='object')return json(res,400,{error:'Invalid form data.'});
-      return json(res,200,schedules.change(body));
+      return json(res,200,await schedules.change(body));
     }catch(error){return json(res,error.status||500,{error:error.status?error.message:'Schedules could not be saved or loaded. Please try again.'});}
   }
   if (pathname === '/api/games') {
@@ -54,5 +59,6 @@ http.createServer(async (req,res) => {
   });
 }).listen(process.env.PORT || 3000, '0.0.0.0', () => {
   console.log('Parkdale Athletics running on port ' + (process.env.PORT || 3000));
-  console.log('Editor access code: ' + editorCode);
+  if(!process.env.ATHLETICS_EDITOR_CODE)console.log('Editor access code: ' + editorCode);
+  else console.log('Editor access uses the configured ATHLETICS_EDITOR_CODE.');
 });

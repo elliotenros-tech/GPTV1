@@ -6,12 +6,13 @@
  <main class="editor-main">
   <div class="content-heading"><h1>Edit schedules</h1><button id="lock-editor" class="refresh-games" hidden>Lock editor</button></div>
   <section id="unlock-panel" class="editor-panel">
-   <h2>Editor access</h2><p>Enter the editor access code shown in Terminal when the app starts.</p>
+   <h2>Editor access</h2><p>Enter your editor access code. On your Mac, it’s shown in Terminal. On the hosted website, use the code configured by the site owner.</p>
    <form id="unlock-form"><label for="editor-code">Access code</label><div class="unlock-row"><input id="editor-code" type="password" autocomplete="current-password" required><button class="primary-button" type="submit">Unlock</button></div></form>
   </section>
   <p id="editor-status" class="editor-status" role="status" aria-live="polite"></p>
   <div id="editor-workspace" hidden>
    <div class="editor-toolbar"><label for="category">Section<select id="category"><option value="intramurals">Events</option><option value="tryouts">Tryouts</option></select></label><button class="refresh-games" id="reload-list">Reload list</button></div>
+   <div class="backup-toolbar"><button id="export-schedules" class="refresh-games">Download schedule backup</button><button id="import-schedules" class="refresh-games">Restore schedule backup</button><input id="backup-file" type="file" accept=".json,application/json" hidden><span>Restore replaces both events and tryouts.</span></div>
    <div class="editor-layout">
     <section class="editor-panel">
      <div class="editor-panel-heading"><h2>Events</h2><button id="new-event" class="refresh-games">+ Add event</button></div>
