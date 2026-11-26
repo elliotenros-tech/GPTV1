@@ -28,7 +28,7 @@ test('optional Classroom codes and multiline tryout information persist without 
  const cleared=store.change({revision:saved.revision,action:'upsert',category:'tryouts',event:{...event,id:entry.id,classroomCode:'',information:''}});
  assert.equal(cleared.tryouts.at(-1).classroomCode,'');assert.equal(cleared.tryouts.at(-1).information,'');
  const original=validateEvent({...example,level:'Junior boys'},'tryouts');assert.equal(original.classroomCode,'');assert.equal(original.information,'');
- const intramural=validateEvent(event,'intramurals');assert(!('classroomCode'in intramural));assert(!('information'in intramural));
+ const intramural=validateEvent(event,'intramurals');assert(!('classroomCode'in intramural));assert.equal(intramural.information,event.information);
  assert.throws(()=>validateEvent({...event,information:'x'.repeat(2001)},'tryouts'),/information/);
 });
 test('add, edit and delete persist across reloads, protecting against stale writes',t=>{
@@ -50,4 +50,16 @@ test('corrupt saved data does not silently reset to demonstration events',t=>{
  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'parkdale-corrupt-'));t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));
  const file=path.join(directory,'schedules.json');fs.writeFileSync(file,'not JSON');
  assert.throws(()=>createScheduleStore(file).read());assert.equal(fs.readFileSync(file,'utf8'),'not JSON');
+});
+
+test('event information persists across saves and clears, with a length limit',t=>{
+ const directory=fs.mkdtempSync(path.join(os.tmpdir(),'parkdale-event-info-'));t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));
+ const file=path.join(directory,'schedules.json'),store=createScheduleStore(file);
+ const information='Bring indoor shoes.\nMeet at the gym <entrance>.';
+ const saved=store.change({revision:0,action:'upsert',category:'intramurals',event:{...example,information}});
+ const entry=createScheduleStore(file).read().intramurals.at(-1);
+ assert.equal(entry.information,information);
+ store.change({revision:saved.revision,action:'upsert',category:'intramurals',event:{...entry,information:''}});
+ assert.equal(createScheduleStore(file).read().intramurals.at(-1).information,'');
+ assert.throws(()=>validateEvent({...example,information:'x'.repeat(2001)},'intramurals'),/information/);
 });

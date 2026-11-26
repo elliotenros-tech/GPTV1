@@ -74,7 +74,7 @@ http.createServer(async (req,res) => {
   if (!file.startsWith(root + path.sep)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err,data) => {
     if(err) { res.writeHead(404); return res.end('Not found'); }
-    res.setHeader('Content-Type', {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.png':'image/png','.webmanifest':'application/manifest+json; charset=utf-8'}[path.extname(file)] || 'application/octet-stream');
+    res.setHeader('Content-Type', {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json; charset=utf-8'}[path.extname(file)] || 'application/octet-stream');
     if(pathname==='/sw.js')res.setHeader('Cache-Control','no-cache');
     res.end(data);
   });

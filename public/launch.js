@@ -9,7 +9,7 @@
  document.body.append(splash);
  // This never waits for network data or blocks interaction with the app.
  const dismiss=()=>splash.remove();
- setTimeout(()=>splash.classList.add('is-leaving'),1650);
- setTimeout(dismiss,2000);
+ setTimeout(()=>splash.classList.add('is-leaving'),1070);
+ setTimeout(dismiss,1300);
  window.addEventListener('pagehide',dismiss,{once:true});
 })();

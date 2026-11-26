@@ -8,7 +8,7 @@ After deploying the latest code to the HTTPS website, open it in the phone's bro
 
 The manifest supplies standalone display mode, school colors and local panther icons (including Apple and maskable sizes). A service worker serves a dedicated offline screen if navigation fails. It does not cache live schedules, scores, editor pages, API responses, credentials or Realtime capabilities. Internet access remains necessary for current data and edits. A new worker shows **Update app** instead of forcing a reload while the user is viewing the page. Free-host cold-start delays still apply. This is a home-screen web app, not an App Store or Play Store listing.
 
-Opening the installed app on a phone shows a full-body panther leaping in from off-screen, settling smoothly, then revealing the school logo and title. It clears after about 2 seconds without waiting for data. Regular browser visits and desktop windows do not show it; reduced-motion preferences skip it entirely. This runs after the phone's own native launch screen, which the website cannot animate or replace.
+Opening the installed app on a phone shows a full-body panther leaping in from off-screen, settling smoothly, then revealing the school logo and title. It clears after about 1.3 seconds without waiting for data. Regular browser visits and desktop windows do not show it; reduced-motion preferences skip it entirely. This runs after the phone's own native launch screen, which the website cannot animate or replace.
 
 ## Run
 
@@ -49,7 +49,7 @@ For reproducible offline checks, run `TDSB_MODE=snapshot npm run dev` (macOS/Lin
 
 Live retrieval still needs verification on a machine that can reach TDSB. The cloud workspace denied access during development. Changing source markup causes a refresh error and fallback, rather than silently showing an empty live schedule. Before deploying a public scraper, verify the source's current automated-access rules. The server respects inherited HTTP proxy settings and certificate trust.
 
-The red and black banner includes an illustration of Parkdale’s school frontage based on the supplied photo, saved locally in `public/school-banner.png`. The top-left panther mark uses the reference-based artwork in `public/panther-background.png`. The collapsible sidebar is the sole section navigation. Native system typography requires no external font downloads. The light sidebar uses text-only navigation, and time and location details have plain text labels. Rounded cards, subtle borders, and generous spacing keep the interface clean. Navigation and content use concise labels; sample-data and saved-source notices remain visible.
+The red and black banner includes an illustration of Parkdale’s school frontage based on the supplied photo, saved locally in `public/school-banner.png`. The top-left panther mark uses the reference-based artwork in `public/panther-background.png`. The collapsible sidebar is the sole section navigation. The main banner title uses locally hosted Montserrat; the remaining interface uses native system typography. Neither requires external font downloads. The light sidebar uses text-only navigation, and time and location details have plain text labels. Rounded cards, subtle borders, and generous spacing keep the interface clean. Navigation and content use concise labels; sample-data and saved-source notices remain visible.
 
 ## Diagnose live scores
 
@@ -86,3 +86,5 @@ The calendar opens on the next game's month, or the latest saved game's month wh
 Home treatment is based on the **actual venue**, not team ordering: a Parkdale school venue link (school ID 5550), or the equivalent Parkdale name in older saved records, gets a Home game text badge and red border. Its map points to Parkdale Collegiate Institute, 209 Jameson Avenue. Other venues are labeled Off campus rather than guessing which team is officially home. Unknown venues have no map button. These are public school venue locations; the app does not collect a student's location.
 
 Upcoming calendar links include all saved future fixtures, even beyond the API’s two-week summary. Clicking an upcoming date moves to the correct month and selects that day. New data recentres an untouched calendar on the next game; explicit calendar navigation is preserved. If the imported file contains no future fixtures, no upcoming games are invented.
+
+Events and tryouts both support optional additional information (up to 2,000 characters), saved with the schedule and displayed below the event details.
