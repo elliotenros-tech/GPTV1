@@ -66,3 +66,5 @@ Use **Download schedule backup** on your Mac’s editor and **Restore schedule b
 ## Neon project services
 
 See [NEON_SETUP.md](NEON_SETUP.md) for the linked project, provisioning commands, pulled variables, optional AI notice drafting, Realtime schedule subscriptions and the live `npm run check:neon` verification. Build with `npm run build` before `npm start`. Local `.env.local` / `.env` files load automatically and remain ignored by Git. The cloud setup is currently blocked before authentication by its Neon network policy; no remote service verification is claimed.
+
+Interface motion is limited to user-triggered section/filter changes, button presses, fine-pointer card hovers, and editor feedback. Automatic schedule and score refreshes do not replay entry animations. Card entry uses short transform/opacity animations capped at six visible items; all optional motion honors reduced-motion settings. The launch panther holds its final height while fading out.

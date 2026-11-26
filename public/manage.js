@@ -3,7 +3,7 @@ const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<
 let editorToken='', saved=null, busy=false;
 const form=$('#event-form');
 const category=()=>$('#category').value;
-function status(text,error=false){$('#editor-status').textContent=text;$('#editor-status').classList.toggle('error',error);}
+function status(text,error=false){const notice=$('#editor-status');const changed=notice.textContent!==text;notice.textContent=text;notice.classList.toggle('error',error);if(text&&changed&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof notice.animate==='function')notice.animate([{opacity:.3,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:170,easing:'ease-out'});}
 async function request(url,options={}){
  const response=await fetch(url,{...options,headers:{'Content-Type':'application/json',Authorization:'Bearer '+editorToken,...options.headers},cache:'no-store'});
  const data=await response.json();

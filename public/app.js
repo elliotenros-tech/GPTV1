@@ -24,6 +24,7 @@ function renderGames() {
 }
 async function loadGames(force = false, manual = false) {
  if (gamesLoading || (!force && gameFeed && Date.now()-gamesLoadedAt<60000)) return;
+ const firstLoad=!gameFeed;
  gamesLoading=true; gamesError=false; if(tab==='scores')render();
  try {
   const response=await fetch('/api/games'+(manual?'?refresh=1':''),{signal:AbortSignal.timeout(20000)});
@@ -32,9 +33,15 @@ async function loadGames(force = false, manual = false) {
   if(!Array.isArray(data.scores)||!Array.isArray(data.upcoming))throw new Error('Invalid games');
   gameFeed=data;gamesLoadedAt=Date.now();
  } catch { gamesError=true; }
- finally { gamesLoading=false;if(tab==='scores')render(); }
+ finally { gamesLoading=false;if(tab==='scores')render(firstLoad); }
 }
-function render() {
+function animateContent(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||typeof content.animate!=='function')return;
+ const cards=[];
+ for(const node of content.querySelectorAll('.schedule-row,.score-card,.upcoming-game,.games-empty')){const rect=node.getBoundingClientRect();if(rect.top>=innerHeight)break;if(rect.bottom>0)cards.push(node);if(cards.length===6)break;}
+ for(const [index,node]of cards.entries())node.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:220,delay:Math.min(index*25,100),easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
+}
+function render(animate=false) {
  const titles = {intramurals:'Events',tryouts:'Tryouts',scores:'Scores & games'};
  const entries=schedules?.[tab] || [];
  content.innerHTML = `<div class="content-heading"><h2>${titles[tab]}</h2>${tab!=='scores'?`<label class="filter"><span class="sr-only">Filter by sport</span><select id="sport-filter"><option>All sports</option>${[...new Set(entries.map(x=>x.sport))].sort().map(s=>`<option ${s===filter?'selected':''}>${escapeText(s)}</option>`).join('')}</select></label>`:''}</div>`;
@@ -56,7 +63,8 @@ function render() {
  }
  document.querySelector('#retry-schedules')?.addEventListener('click',loadSchedules);
  document.querySelector('#refresh-games')?.addEventListener('click',()=>loadGames(true,true));
- document.querySelector('#sport-filter')?.addEventListener('change',e=>{filter=e.target.value;render()});
+ document.querySelector('#sport-filter')?.addEventListener('change',e=>{filter=e.target.value;render(true)});
+ if(animate)animateContent();
 }
 function displayTime(time){const [hours,minutes]=time.split(':').map(Number);return `${hours%12||12}:${String(minutes).padStart(2,'0')} ${hours>=12?'PM':'AM'}`;}
 async function loadSchedules(){
@@ -64,7 +72,7 @@ async function loadSchedules(){
  catch{schedulesError=true;}
  if(tab!=='scores')render();
 }
-function setTab(next){tab=next;filter='All sports';document.querySelectorAll('[data-tab]').forEach(x=>{x.classList.toggle('active',x.dataset.tab===tab);if(x.dataset.tab===tab)x.setAttribute('aria-current','true');else x.removeAttribute('aria-current');});render();if(next==='scores')loadGames();if(innerWidth<760){document.body.classList.remove('mobile-open');syncSidebar();document.querySelector('#menu-toggle').focus();}}
+function setTab(next){const changed=tab!==next;tab=next;filter='All sports';document.querySelectorAll('[data-tab]').forEach(x=>{x.classList.toggle('active',x.dataset.tab===tab);if(x.dataset.tab===tab)x.setAttribute('aria-current','true');else x.removeAttribute('aria-current');});render(changed);if(next==='scores')loadGames();if(innerWidth<760){document.body.classList.remove('mobile-open');syncSidebar();document.querySelector('#menu-toggle').focus();}}
 document.querySelectorAll('[data-tab]').forEach(x=>x.addEventListener('click',()=>setTab(x.dataset.tab)));
 function syncSidebar(){const expanded=innerWidth<760?document.body.classList.contains('mobile-open'):!document.body.classList.contains('sidebar-collapsed');document.querySelector('#sidebar').inert=!expanded;document.querySelector('#menu-toggle').setAttribute('aria-expanded',String(expanded));}
 document.querySelector('#menu-toggle').addEventListener('click',()=>{document.body.classList.toggle(innerWidth<760?'mobile-open':'sidebar-collapsed');syncSidebar();});
