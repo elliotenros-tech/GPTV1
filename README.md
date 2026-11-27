@@ -90,3 +90,5 @@ Upcoming calendar links include all saved future fixtures, even beyond the APIâ€
 Events and tryouts both support optional additional information (up to 2,000 characters), saved with the schedule and displayed below the event details.
 
 Events can span an inclusive start/end date range. Leave the end date blank for a single day. Times are optional; when supplied for a range, they apply each day. Editors can choose an optional sports or general event icon, including equipment drives, donations, and fundraisers. Icons appear only on the chosen event, not in sidebar navigation.
+
+The illustrated phone installation guide is at `/setup-guide.html`, with a four-page printable PDF at `/guide/parkdale-phone-setup.pdf`. It covers Safari on iPhone, Chrome on Android, a QR link, and troubleshooting. Browser drawings are labelled illustrations. The app footer links to the guide.
