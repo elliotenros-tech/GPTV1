@@ -148,3 +148,8 @@ footer { padding: 25px 0; margin-top: 40px; border-top-color: #e8e8ed; }
 .event-symbol { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; display: inline-block; font-size: 21px; margin-right: 9px; vertical-align: middle; line-height: 1.3; }
 .time .field-label:not(:first-child) { margin-top: 8px; }
 .editor-main select#icon { width: 100%; font-size: 16px; }
+
+.game-feature-empty { display: flex; flex-direction: column; justify-content: center; }
+.game-feature-empty h3 { margin: 22px 0 12px; color: #1d1d1f; }
+.game-feature-empty .game-actions { margin-top: 18px; }
+.game-feature-empty a { text-decoration: none; display: inline-block; }
