@@ -24,7 +24,7 @@ function resetForm(){
  $('#cancel-edit').textContent='Clear';
 }
 function listEvents(){
- const items=[...(saved?.[category()]||[])].sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start));
+ const items=[...(saved?.[category()]||[])].sort((a,b)=>a.date.localeCompare(b.date)||String(a.start??'').localeCompare(String(b.start??'')));
  $('#event-list').innerHTML=items.length?items.map(event=>`<article class="editor-event"><div><strong>${escapeHtml(event.sport)}</strong>${event.sample?'<span class="sample-tag">Sample</span>':''}<p>${escapeHtml(event.date)}${event.endDate&&event.endDate!==event.date?' to '+escapeHtml(event.endDate):''}${event.start?' · '+escapeHtml(event.start)+(event.end?'–'+escapeHtml(event.end):''):''}</p><p>${escapeHtml(event.place)}${category()==='tryouts'?' · '+escapeHtml(event.level):''}</p></div><div class="event-actions"><button class="refresh-games" data-edit="${escapeHtml(event.id)}" aria-label="Edit ${escapeHtml(event.sport)} on ${escapeHtml(event.date)}">Edit</button><button class="delete-button" data-delete="${escapeHtml(event.id)}" aria-label="Delete ${escapeHtml(event.sport)} on ${escapeHtml(event.date)}">Delete</button></div></article>`).join(''):'<p class="editor-hint">No events. Add one using the form.</p>';
 }
 async function loadList(){saved=await request('/api/schedules');listEvents();}
