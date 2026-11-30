@@ -153,3 +153,13 @@ footer { padding: 25px 0; margin-top: 40px; border-top-color: #e8e8ed; }
 .game-feature-empty h3 { margin: 22px 0 12px; color: #1d1d1f; }
 .game-feature-empty .game-actions { margin-top: 18px; }
 .game-feature-empty a { text-decoration: none; display: inline-block; }
+
+.reminder-settings { margin-top:32px; padding:22px; border:1px solid #e5e5e9; border-radius:16px; background:white; }
+.reminder-settings h2 { font-size:19px; margin:0; }
+.reminder-settings p { font-size:13px; color:#6e6e73; line-height:1.6; max-width:720px; }
+.reminder-settings button:disabled { opacity:.6; }
+
+.information-post .schedule-main { grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; }
+.information-post .date, .information-post .time { display:none; }
+.information-post .tryout-information { margin-left:0; }
+@media(max-width:760px) { .information-post .schedule-main { grid-template-columns:minmax(0,1fr); } .information-post .sport-info { grid-column:1; grid-row:1; } .information-post .place { grid-column:1; grid-row:2; } }

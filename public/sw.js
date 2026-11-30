@@ -1,4 +1,4 @@
-const CACHE='parkdale-pwa-v2';
+const CACHE='parkdale-pwa-v3';
 const OFFLINE='/offline.html';
 const ASSETS=[OFFLINE,'/icons/icon-192.png','/icons/icon-512.png','/icons/apple-touch-icon.png','/icons/leaping-panther.png'];
 self.addEventListener('install',event=>{
@@ -24,4 +24,22 @@ self.addEventListener('fetch',event=>{
  }else if(ASSETS.includes(url.pathname)){
   event.respondWith(caches.match(request).then(cached=>cached||fetch(request)));
  }
+});
+
+self.addEventListener('push',event=>{
+ let data;try{data=event.data?.json();}catch{data=null;}
+ event.waitUntil(self.registration.showNotification(data?.title||'Parkdale Athletics',{
+  body:data?.body||'Open the app for details.',icon:'/icons/icon-192.png',badge:'/icons/icon-192.png',
+  tag:data?.tag||'parkdale-event',data:{url:data?.url==='/?view=tryouts'?'/?view=tryouts':'/?view=intramurals'}
+ }));
+});
+self.addEventListener('notificationclick',event=>{
+ event.notification.close();
+ const url=new URL(event.notification.data?.url||'/',self.location.origin).href;
+ event.waitUntil((async()=>{
+  for(const client of await self.clients.matchAll({type:'window',includeUncontrolled:true})){
+   if(new URL(client.url).origin===self.location.origin){await client.navigate(url);return client.focus();}
+  }
+  return self.clients.openWindow(url);
+ })());
 });

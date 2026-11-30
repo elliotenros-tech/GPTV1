@@ -41,3 +41,7 @@ Free Render services may sleep while idle, so the first visit can be slower. Neo
 Automatic code deployment is disabled in the blueprint. After future GitHub pushes, use Render's manual deployment action to release them. Online form edits save immediately to the hosted database and do not require redeploying. Changes in your local Mac app do not automatically sync online after the initial backup transfer.
 
 No hosting account, live database or public deployment is created simply by committing these files. The final hosted database and TDSB connection must be verified after you connect your accounts.
+
+## Phone reminders
+
+To enable optional one-hour event reminders, follow [NOTIFICATIONS.md](NOTIFICATIONS.md). This needs additional private environment variables and a scheduled GitHub Actions check; deploying alone does not enable deliveries.

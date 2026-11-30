@@ -13,6 +13,15 @@ async function request(url,options={}){
  return data;
 }
 function lock(){editorToken='';saved=null;$('#editor-workspace').hidden=true;$('#unlock-panel').hidden=false;$('#lock-editor').hidden=true;$('#editor-code').value='';}
+function updatePostKind(){
+ const info=category()==='intramurals'&&$('#post-kind').value==='true';
+ $('#event-timing').hidden=info;
+ for(const id of ['date','endDate','start','end'])$('#'+id).disabled=info;
+ $('#date').required=!info;$('#place').required=!info;$('#information').required=info;
+ $('#location-optional').hidden=!info;
+ $('#post-kind-label').hidden=category()==='tryouts';
+}
+$('#post-kind').addEventListener('change',updatePostKind);
 function resetForm(){
  form.reset();form.elements.id.value='';$('#endDate').removeAttribute('min');
  const tryout=category()==='tryouts';
@@ -21,11 +30,11 @@ function resetForm(){
  $('#classroomCode').disabled=!tryout;
  $('#detail-label').hidden=tryout;$('#detail').disabled=tryout;
  $('#form-title').textContent=tryout?'Add tryout':'Add event';
- $('#cancel-edit').textContent='Clear';
+ $('#cancel-edit').textContent='Clear';updatePostKind();
 }
 function listEvents(){
- const items=[...(saved?.[category()]||[])].sort((a,b)=>a.date.localeCompare(b.date)||String(a.start??'').localeCompare(String(b.start??'')));
- $('#event-list').innerHTML=items.length?items.map(event=>`<article class="editor-event"><div><strong>${escapeHtml(event.sport)}</strong>${event.sample?'<span class="sample-tag">Sample</span>':''}<p>${escapeHtml(event.date)}${event.endDate&&event.endDate!==event.date?' to '+escapeHtml(event.endDate):''}${event.start?' · '+escapeHtml(event.start)+(event.end?'–'+escapeHtml(event.end):''):''}</p><p>${escapeHtml(event.place)}${category()==='tryouts'?' · '+escapeHtml(event.level):''}</p></div><div class="event-actions"><button class="refresh-games" data-edit="${escapeHtml(event.id)}" aria-label="Edit ${escapeHtml(event.sport)} on ${escapeHtml(event.date)}">Edit</button><button class="delete-button" data-delete="${escapeHtml(event.id)}" aria-label="Delete ${escapeHtml(event.sport)} on ${escapeHtml(event.date)}">Delete</button></div></article>`).join(''):'<p class="editor-hint">No events. Add one using the form.</p>';
+ const items=[...(saved?.[category()]||[])].sort((a,b)=>String(a.date||'9999').localeCompare(String(b.date||'9999'))||String(a.start??'').localeCompare(String(b.start??'')));
+ $('#event-list').innerHTML=items.length?items.map(event=>`<article class="editor-event"><div><strong>${escapeHtml(event.sport)}</strong>${event.sample?'<span class="sample-tag">Sample</span>':''}<p>${event.informationOnly?'Information only':escapeHtml(event.date)}${event.endDate&&event.endDate!==event.date?' to '+escapeHtml(event.endDate):''}${event.start?' · '+escapeHtml(event.start)+(event.end?'–'+escapeHtml(event.end):''):''}</p><p>${escapeHtml(event.place)}${category()==='tryouts'?' · '+escapeHtml(event.level):''}</p></div><div class="event-actions"><button class="refresh-games" data-edit="${escapeHtml(event.id)}" aria-label="Edit ${escapeHtml(event.sport)} on ${escapeHtml(event.date)}">Edit</button><button class="delete-button" data-delete="${escapeHtml(event.id)}" aria-label="Delete ${escapeHtml(event.sport)} on ${escapeHtml(event.date)}">Delete</button></div></article>`).join(''):'<p class="editor-hint">No events. Add one using the form.</p>';
 }
 async function loadList(){saved=await request('/api/schedules');listEvents();}
 function setBusy(value){busy=value;$('#save-event').disabled=value;$('#category').disabled=value;$('#reload-list').disabled=value;$('#new-event').disabled=value;}
@@ -74,7 +83,7 @@ $('#event-list').addEventListener('click',async event=>{
  if((!edit&&!remove)||busy)return;
  const id=edit?.dataset.edit||remove.dataset.delete;
  const entry=saved[category()].find(x=>x.id===id);if(!entry)return;
- if(edit){resetForm();for(const [key,value] of Object.entries(entry)){if(form.elements[key])form.elements[key].value=value;}$('#form-title').textContent=category()==='tryouts'?'Edit tryout':'Edit event';$('#cancel-edit').textContent='Cancel';$('#sport').focus();status('');return;}
+ if(edit){resetForm();for(const [key,value] of Object.entries(entry)){if(key==='informationOnly')$('#post-kind').value=String(value);else if(form.elements[key])form.elements[key].value=value;}updatePostKind();$('#form-title').textContent=category()==='tryouts'?'Edit tryout':'Edit event';$('#cancel-edit').textContent='Cancel';$('#sport').focus();status('');return;}
  if(!confirm(`Delete ${entry.sport} on ${entry.date}?`))return;
  setBusy(true);
  try{saved=await request('/api/schedules',{method:'POST',body:JSON.stringify({revision:saved.revision,category:category(),action:'delete',id})});listEvents();if(form.elements.id.value===id)resetForm();status('Event deleted.');}

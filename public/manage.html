@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Edit schedules · Parkdale Athletics</title><link rel="stylesheet" href="/style.css?v=events-2"><link rel="stylesheet" href="/refinement.css?v=events-2"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Edit schedules · Parkdale Athletics</title><link rel="stylesheet" href="/style.css?v=reminders-1"><link rel="stylesheet" href="/refinement.css?v=reminders-1"></head>
 <body class="editor-page">
  <header><a href="/" class="back-link">Back to Athletics</a><span class="header-right">PARKDALE</span></header>
  <main class="editor-main">
@@ -32,12 +32,15 @@
      <form id="event-form">
       <input type="hidden" name="id">
       <label for="sport">Event / sport<input id="sport" name="sport" maxlength="60" required placeholder="e.g. Basketball or equipment drive"></label>
+      <label id="post-kind-label" for="post-kind">Post type<select id="post-kind" name="informationOnly"><option value="false">Dated event</option><option value="true">Information only — no date or time</option></select></label>
+      <div id="event-timing">
       <div class="form-pair"><label for="date">Start date<input id="date" name="date" type="date" required></label><label for="endDate">End date <span>(optional)</span><input id="endDate" name="endDate" type="date"></label></div>
       <p class="editor-hint">Leave the end date blank for a single day. A date range includes every day between these dates.</p>
-      <label for="icon">Event icon <span>(optional)</span><select id="icon" name="icon"><option value="">No icon</option></select></label>
       <div class="form-pair"><label for="start">Start time <span>(optional)</span><input id="start" name="start" type="time"></label><label for="end">End time <span>(optional)</span><input id="end" name="end" type="time"></label></div>
-      <p class="editor-hint">Times are optional. For a date range, times apply each day. All dates and times are local to Toronto.</p>
-      <label for="place">Location<input id="place" name="place" maxlength="120" required placeholder="e.g. Main gym"></label>
+      <p class="editor-hint">Times are optional. A start time enables the one-hour reminder for subscribed phones. For a date range, times and reminders apply each day. All dates and times are local to Toronto.</p>
+      </div>
+      <label for="icon">Event icon <span>(optional)</span><select id="icon" name="icon"><option value="">No icon</option></select></label>
+      <label for="place">Location <span id="location-optional" hidden>(optional)</span><input id="place" name="place" maxlength="120" required placeholder="e.g. Main gym"></label>
       <label id="detail-label" for="detail">Format / grades <span>(optional)</span><input id="detail" name="detail" maxlength="120" placeholder="e.g. Doubles · All grades"></label>
       <div id="tryout-fields" hidden>
        <label for="level">Level<input id="level" name="level" maxlength="80" placeholder="e.g. Junior girls"></label>
@@ -53,7 +56,7 @@
    </div>
   </div>
  </main>
- <script src="/event-icons.js?v=events-2"></script>
- <script src="/manage.js?v=events-2"></script>
+ <script src="/event-icons.js?v=reminders-1"></script>
+ <script src="/manage.js?v=reminders-1"></script>
 </body>
 </html>

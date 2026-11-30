@@ -42,5 +42,15 @@ test('navigation uses the network and falls back to a dedicated offline page',as
 test('activation removes only old Parkdale caches',async()=>{
  const {handlers,deleted}=worker(()=>{});let activation;
  handlers.activate({waitUntil:promise=>{activation=promise;}});await activation;
- assert.deepEqual(deleted,['parkdale-pwa-old']);
+ assert.deepEqual(deleted,['parkdale-pwa-old','parkdale-pwa-v2']);
+});
+
+test('push displays a notification and limits its target to app schedule views',async()=>{
+ const handlers={},shown=[];
+ const self={location:{origin:'https://school.example'},registration:{showNotification:async(title,options)=>shown.push({title,options})},addEventListener:(name,handler)=>{handlers[name]=handler;}};
+ vm.runInNewContext(fs.readFileSync(path.join(root,'sw.js'),'utf8'),{self,URL});
+ let pending;handlers.push({data:{json:()=>({title:'Basketball',body:'Gym',tag:'event-1',url:'https://evil.example'})},waitUntil:value=>pending=value});await pending;
+ assert.equal(shown[0].title,'Basketball');assert.equal(shown[0].options.data.url,'/?view=intramurals');
+ handlers.push({data:{json:()=>({title:'Tryouts',url:'/?view=tryouts'})},waitUntil:value=>pending=value});await pending;
+ assert.equal(shown[1].options.data.url,'/?view=tryouts');
 });

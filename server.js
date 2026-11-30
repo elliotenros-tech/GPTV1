@@ -27,9 +27,38 @@ async function readBody(req) {
 }
 const { createScoresService } = require('./lib/scores-service');
 const getScores = createScoresService({storage:require('./lib/scores-store').createScoresStore()});
+const {createReminderService,validateSubscription}=require('./lib/reminders');
+const reminders=createReminderService();
+const pushRates=new Map();
+function validCron(req){const a=Buffer.from(req.headers.authorization||''),b=Buffer.from('Bearer '+(process.env.NOTIFICATIONS_CRON_SECRET||''));return Boolean(process.env.NOTIFICATIONS_CRON_SECRET)&&a.length===b.length&&crypto.timingSafeEqual(a,b);}
+let dispatchRunning=false;
 const root = path.join(__dirname, 'public');
 http.createServer(async (req,res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;
+  if(pathname==='/api/notifications/config')return json(res,200,{enabled:reminders.enabled,publicKey:reminders.enabled?reminders.publicKey:null});
+  if(pathname==='/api/notifications/dispatch'){
+    if(req.method!=='POST')return json(res,405,{error:'Method not allowed.'});
+    if(!validCron(req))return json(res,401,{error:'Scheduler access required.'});
+    if(!reminders.enabled)return json(res,503,{error:'Notifications are not configured.'});
+    if(dispatchRunning)return json(res,409,{error:'A reminder check is already running.'});
+    dispatchRunning=true;
+    try{return json(res,200,await reminders.dispatch(await schedules.read()));}
+    catch{return json(res,503,{error:'Reminder check failed. Retry on the next check.'});}
+    finally{dispatchRunning=false;}
+  }
+  if(pathname==='/api/notifications/subscription'){
+    if(!['POST','DELETE'].includes(req.method))return json(res,405,{error:'Method not allowed.'});
+    if(!reminders.enabled)return json(res,503,{error:'Reminders are not enabled by the school yet.'});
+    // Reject cross-site browser writes. No subscription endpoints are exposed publicly.
+    if(req.headers['sec-fetch-site']==='cross-site')return json(res,403,{error:'Open the app to change reminders.'});
+    const ip=req.socket.remoteAddress,minute=Math.floor(Date.now()/60000),entry=pushRates.get(ip);
+    if(entry?.minute===minute&&entry.count>=120)return json(res,429,{error:'Please wait a minute and try again.'});
+    if(pushRates.size>10000)pushRates.clear();pushRates.set(ip,{minute,count:entry?.minute===minute?entry.count+1:1});
+    try{let subscription;try{subscription=validateSubscription(await readBody(req));}catch{return json(res,400,{error:'Invalid push subscription. Try enabling reminders again.'});}
+      if(req.method==='DELETE')await reminders.remove(subscription);else await reminders.save(subscription);
+      return json(res,200,{ok:true});
+    }catch{return json(res,503,{error:'Could not save reminder settings. Please retry.'});}
+  }
   if(pathname==='/api/editor/scores-import'){
     if(req.method!=='POST')return json(res,405,{error:'Method not allowed.'});
     if(!isEditor(req))return json(res,401,{error:'Editor access required.'});

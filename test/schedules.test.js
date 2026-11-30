@@ -77,3 +77,15 @@ test('date ranges, optional times and chosen icons persist and validate',t=>{
  assert.equal(validateEvent({...event,endDate:event.date},'intramurals').endDate,event.date);
  assert.equal(validateEvent({...example,start:undefined,end:undefined},'intramurals').start,'');
 });
+
+test('information-only event needs title and information, without any date time or venue',t=>{
+ const directory=fs.mkdtempSync(path.join(os.tmpdir(),'parkdale-information-'));t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));
+ const file=path.join(directory,'schedules.json'),store=createScheduleStore(file);
+ const post={sport:'Equipment drive',informationOnly:'true',information:'Bring clean equipment to the office.',icon:'equipment'};
+ const saved=store.change({revision:0,action:'upsert',category:'intramurals',event:post});
+ const entry=createScheduleStore(file).read().intramurals.at(-1);
+ assert.equal(entry.informationOnly,true);for(const key of ['date','endDate','start','end','place'])assert.equal(entry[key],'');
+ assert.throws(()=>validateEvent({...post,information:''},'intramurals'),/information/);
+ assert.throws(()=>validateEvent({...post,informationOnly:false},'intramurals'),/date/);
+ assert.equal(store.change({revision:saved.revision,action:'upsert',category:'intramurals',event:{...entry,date:'2026-12-02',place:'Gym',informationOnly:false}}).intramurals.at(-1).informationOnly,false);
+});
