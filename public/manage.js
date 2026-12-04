@@ -107,3 +107,24 @@ $('#draft-tryout').addEventListener('click',async()=>{
  catch(error){status(error.message,true);}
  finally{setBusy(false);$('#draft-tryout').disabled=false;}
 });
+
+$('#check-live-scores').addEventListener('click',async()=>{
+ if(busy)return;
+ const button=$('#check-live-scores'),notice=$('#live-scores-status');
+ setBusy(true);button.disabled=true;notice.classList.remove('error');notice.textContent='Checking TDSB from the website server…';
+ try{
+  const result=await request('/api/editor/scores-refresh',{method:'POST'});
+  const refresh=result.refresh||{},error=refresh.error;
+  if(refresh.mode==='snapshot'){
+   notice.classList.add('error');notice.textContent='SNAPSHOT_MODE: Live fetching is disabled. In Render Environment, change TDSB_MODE to auto (or remove it), then save and deploy. Check again after the app is live.';
+  }else if(error){
+   notice.classList.add('error');notice.textContent=error.code+': '+error.message+' Saved games have been kept.'+(refresh.deferred?' A fresh check is available one minute after the previous attempt.':'');
+  }else if(result.source==='live'){
+   notice.textContent='Live TDSB connection works. Read '+result.coverage.total+' Parkdale games. '+(result.fetchedAt?'Fetched '+new Intl.DateTimeFormat('en-CA',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Toronto'}).format(new Date(result.fetchedAt))+' (Toronto time). ':'')+'Automatic checks run when scores are opened, at most every 15 minutes.';
+   if(result.storageWarning){notice.classList.add('error');notice.textContent+=' '+result.storageWarning;}
+  }else{
+   notice.textContent=refresh.deferred?'A check ran recently. Wait one minute and try again.':'Showing saved games. Try the connection check again in a minute.';
+  }
+ }catch(error){notice.classList.add('error');notice.textContent=error.message;}
+ finally{setBusy(false);button.disabled=false;}
+});

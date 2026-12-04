@@ -96,3 +96,5 @@ The illustrated phone installation guide is at `/setup-guide.html`, with a four-
 Opt-in phone event reminders and information-only posts are supported. See [NOTIFICATIONS.md](NOTIFICATIONS.md) for the required Render VAPID settings, GitHub scheduler secret/variable, device permission, delivery test, and free-host timing limits. Reminders remain disabled until configured.
 
 A one-page notification opt-in poster is available at `/notification-poster.html`, with printable PDF and high-resolution PNG downloads in `/guide/`.
+
+Editors can use **Update TDSB scores & games → Check live TDSB connection** to test the deployed server’s connection. The result identifies snapshot-only configuration, safe connection error categories, successful live fetches and storage warnings. The existing one-minute manual-check cooldown remains in place, and failed checks keep saved results.

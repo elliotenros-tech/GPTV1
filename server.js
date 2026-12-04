@@ -61,6 +61,12 @@ http.createServer(async (req,res) => {
       return json(res,200,{ok:true});
     }catch(error){return json(res,error.status||503,{error:error.status?error.message:'Could not save reminder settings. Please retry.'});}
   }
+  if(pathname==='/api/editor/scores-refresh'){
+    if(req.method!=='POST')return json(res,405,{error:'Method not allowed.'});
+    if(!isEditor(req))return json(res,401,{error:'Editor access required.'});
+    try{return json(res,200,await getScores({force:true}));}
+    catch{return json(res,503,{error:'The live check could not finish. Please retry.'});}
+  }
   if(pathname==='/api/editor/scores-import'){
     if(req.method!=='POST')return json(res,405,{error:'Method not allowed.'});
     if(!isEditor(req))return json(res,401,{error:'Editor access required.'});

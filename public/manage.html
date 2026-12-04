@@ -13,6 +13,9 @@
   <div id="editor-workspace" hidden>
    <details class="score-import editor-panel">
     <summary>Update TDSB scores &amp; games</summary>
+    <p>Check the live TDSB connection from the website’s server first.</p>
+    <button id="check-live-scores" class="primary-button" type="button">Check live TDSB connection</button>
+    <p id="live-scores-status" class="editor-status" role="status" aria-live="polite"></p>
     <p>If automatic updates are blocked, open the <a href="https://www.tdsb.on.ca/sports/sportsresults/Mode/Schedule/ShowAll/1/EducationUnitId/5550" target="_blank" rel="noopener noreferrer">official Parkdale schedule</a> in your browser. On your Mac, press Command + S and save as HTML. Upload that HTML file below.</p>
     <form id="scores-import-form"><label for="scores-html">Saved TDSB page<input id="scores-html" type="file" accept=".html,.htm,text/html" required></label><button type="submit" class="primary-button" id="import-scores">Import TDSB page</button></form>
     <p id="scores-import-status" class="editor-status" role="status" aria-live="polite"></p>
@@ -57,6 +60,6 @@
   </div>
  </main>
  <script src="/event-icons.js?v=reminders-1"></script>
- <script src="/manage.js?v=reminders-1"></script>
+ <script src="/manage.js?v=live-check-1"></script>
 </body>
 </html>
