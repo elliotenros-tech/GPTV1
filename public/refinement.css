@@ -165,3 +165,8 @@ footer { padding: 25px 0; margin-top: 40px; border-top-color: #e8e8ed; }
 @media(max-width:760px) { .information-post .schedule-main { grid-template-columns:minmax(0,1fr); } .information-post .sport-info { grid-column:1; grid-row:1; } .information-post .place { grid-column:1; grid-row:2; } }
 
 .reminder-tests { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+
+.scores-notice { position:static; inset:auto; width:auto; display:block; z-index:auto; padding:18px 20px; margin:0 0 22px; background:#f5f5f7; color:#1d1d1f; border:1px solid #e4e4e9; border-radius:12px; transition:none; transform:none; }
+.scores-notice strong { font-size:14px; font-weight:600; }
+.scores-notice p { margin:7px 0 0; color:#6e6e73; font-size:13px; line-height:1.6; }
+.scores-notice a { color:#bd2530; text-underline-offset:3px; }

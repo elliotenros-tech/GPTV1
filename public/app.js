@@ -6,10 +6,12 @@ const content = document.querySelector('#content');
 const escapeText = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const gameDate = date => new Intl.DateTimeFormat('en-CA',{month:'short',day:'numeric',year:'numeric',timeZone:'America/Toronto'}).format(new Date(date+'T12:00:00Z'));
 function renderGames() {
- if(!gameFeed)return `<div class="games-loading"><p>${gamesError?'Games couldn’t be loaded. Please try again.':'Loading games…'}</p>${gamesError?'<button id="retry-games" type="button" class="refresh-games">Try again</button>':''}</div>`;
+ const notice='<section class="scores-notice" aria-label="Score updates"><strong>Live score updates are temporarily paused.</strong><p>Saved scores and game schedules may be out of date. <a href="https://www.tdsb.on.ca/sports/sportsresults/Mode/Schedule/ShowAll/1/EducationUnitId/5550" target="_blank" rel="noopener noreferrer">Check the official TDSB schedule</a> for the latest information.</p></section>';
+
+ if(!gameFeed)return notice+`<div class="games-loading"><p>${gamesError?'Games couldn’t be loaded. Please try again.':'Loading games…'}</p>${gamesError?'<button id="retry-games" type="button" class="refresh-games">Try again</button>':''}</div>`;
  const saved=gameFeed.source!=='live'||Boolean(gameFeed.warning)||gamesError;
  const source=saved?'Saved TDSB schedule':'TDSB schedule';
- return renderGameHub()+`<p class="game-source">${source} · <a href="https://www.tdsb.on.ca/sports/sportsresults/Mode/Schedule/ShowAll/1/EducationUnitId/5550" target="_blank" rel="noopener noreferrer">Official TDSB page</a></p>`+(gameFeed.storageWarning?`<p class="game-source">${escapeText(gameFeed.storageWarning)}</p>`:'');
+ return notice+renderGameHub()+`<p class="game-source">${source} · <a href="https://www.tdsb.on.ca/sports/sportsresults/Mode/Schedule/ShowAll/1/EducationUnitId/5550" target="_blank" rel="noopener noreferrer">Official TDSB page</a></p>`+(gameFeed.storageWarning?`<p class="game-source">${escapeText(gameFeed.storageWarning)}</p>`:'');
 }
 
 async function loadGames(force = false, manual = false) {
