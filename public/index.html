@@ -33,7 +33,7 @@
       </section>
       <section id="content" aria-live="polite"></section>
       <div id="app-update" class="app-update" role="status" hidden><span>A new version is available.</span><button id="update-app" type="button">Update app</button></div>
-      <section class="reminder-settings" aria-labelledby="reminder-title"><h2 id="reminder-title">Event reminders</h2><p>Get a notification about one hour before timed events and tryouts. Information-only posts do not send reminders. Delivery depends on your phone, network and the scheduled check.</p><button id="toggle-reminders" class="refresh-games" type="button" disabled>Turn on reminders</button><p id="reminder-status" role="status">Loading reminder settings…</p></section>
+      <section class="reminder-settings" aria-labelledby="reminder-title"><h2 id="reminder-title">Event reminders</h2><p>Get a notification about one hour before timed events and tryouts. Information-only posts do not send reminders. Delivery depends on your phone, network and the scheduled check.</p><button id="toggle-reminders" class="refresh-games" type="button" disabled>Turn on reminders</button><div class="reminder-tests" id="reminder-tests" hidden><button class="refresh-games" id="test-phone-notification" type="button">Test phone display</button><button class="refresh-games" id="test-server-notification" type="button">Test server delivery</button></div><p id="reminder-status" role="status">Loading reminder settings…</p></section>
       <footer><span>209 Jameson Avenue, Toronto</span><button id="install-app" class="install-app" type="button" hidden>Install app</button><a href="/setup-guide.html">Phone setup guide</a><a href="/manage">Edit schedules</a></footer>
     </main>
   </div>
@@ -48,7 +48,7 @@
   <script src="/event-icons.js?v=reminders-1"></script>
   <script src="/app.js?v=reminders-1"></script>
   <script src="/pwa.js"></script>
-  <script src="/notifications.js"></script>
+  <script src="/notifications.js?v=device-tests-1"></script>
   <script type="module" src="/realtime.js"></script>
 </body>
 </html>

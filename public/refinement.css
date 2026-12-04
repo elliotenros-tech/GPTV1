@@ -163,3 +163,5 @@ footer { padding: 25px 0; margin-top: 40px; border-top-color: #e8e8ed; }
 .information-post .date, .information-post .time { display:none; }
 .information-post .tryout-information { margin-left:0; }
 @media(max-width:760px) { .information-post .schedule-main { grid-template-columns:minmax(0,1fr); } .information-post .sport-info { grid-column:1; grid-row:1; } .information-post .place { grid-column:1; grid-row:2; } }
+
+.reminder-tests { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }

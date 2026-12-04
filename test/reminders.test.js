@@ -29,6 +29,7 @@ function fakeDb(){
   const query=strings.join('?');
   if(query.startsWith('CREATE TABLE'))return [];
   if(query.startsWith('INSERT INTO parkdale_push (')){subscriptions.set(values[0],{id:values[0],subscription:JSON.parse(values[1])});return [];}
+  if(query.startsWith('SELECT subscription FROM parkdale_push WHERE')){const row=subscriptions.get(values[0]);return row?.subscription.keys.auth===values[1]?[row]:[];}
   if(query.startsWith('SELECT id, subscription'))return [...subscriptions.values()];
   if(query.startsWith('DELETE FROM parkdale_push WHERE id=')){const row=subscriptions.get(values[0]);if(values.length===1||row?.subscription.keys.auth===values[1])subscriptions.delete(values[0]);return [];}
   if(query.startsWith('INSERT INTO parkdale_push_receipts')){if(receipts.has(values[0]))return [];receipts.set(values[0],'sending');return [{id:values[0]}];}
@@ -56,4 +57,20 @@ test('temporary push failures retry and expired endpoints are removed',async()=>
   const second=await service.dispatch(data(event));
   assert.equal(second.sent,statusCode===410?0:1);assert.equal(db.subscriptions.size,statusCode===410?0:1);
  }
+});
+
+
+test('device test requires its stored subscription, sends only there, and throttles repeated tests',async()=>{
+ const db=fakeDb(),sent=[];
+ const service=createReminderService({sql:db.sql,config,send:async(subscription,payload)=>sent.push({subscription,payload})});
+ await assert.rejects(()=>service.testDevice(sub),/not registered/);
+ await service.save(sub);
+ await assert.rejects(()=>service.testDevice({...sub,keys:{...sub.keys,auth:'wrong'}}),/not registered/);
+ assert.equal((await service.testDevice(sub)).accepted,true);
+ assert.equal(sent.length,1);assert.deepEqual(sent[0].subscription,sub);assert.match(sent[0].payload.title,/test/);
+ await assert.rejects(()=>service.testDevice(sub),/one minute/);
+});
+test('device test reports expired subscriptions without exposing push credentials',async()=>{
+ const db=fakeDb(),service=createReminderService({sql:db.sql,config,send:async()=>{throw {statusCode:410};}});
+ await service.save(sub);await assert.rejects(()=>service.testDevice(sub),/expired/);assert.equal(db.subscriptions.size,0);
 });

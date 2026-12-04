@@ -28,3 +28,15 @@ You can use another trusted scheduler instead: POST to `https://parkdale-athleti
 ## Information-only events
 
 In **Edit schedules → Events → Post type**, select **Information only — no date or time**. Enter the event title and additional information; location and icon are optional. Date and time fields disappear, and the public card shows the information without a fake date, time or reminder. Dated events can also omit their times.
+
+## Diagnose a phone that receives nothing
+
+Deploy the device-test update and accept any app Update banner. Open the Home Screen app on the affected phone, not a computer. Under Event reminders:
+
+1. Confirm the button says **Turn off reminders**. Otherwise enable reminders and allow permission.
+2. Tap **Test phone display**. This calls the phone's notification display directly, without the server or cron. Check Notification Centre. If no notification appears, check app permission, notification display settings and Focus mode on that phone.
+3. Tap **Test server delivery**. This sends only to the subscription presented by that device; it does not broadcast or depend on an event or cron. Copy the status text if it fails. A success means the provider accepted the push, not that the phone displayed it. A local display success followed by missing server-test delivery narrows the problem to the push path or service-worker update.
+4. If the app says the subscription expired or keys were rejected, turn reminders off and on again on that phone, then retry. If a server test was just sent, wait one minute before another test.
+5. Only after device tests work, test a new event with a start time 70 minutes ahead in Toronto time and inspect cron-job.org's automatic-run response about 10 minutes later. Date-only posts never produce reminders. Keep the cron authorization header out of screenshots.
+
+The device test requires the matching saved subscription and its private subscription auth value; it does not allow selecting or listing other subscribers. Tests are rate-limited and subscription details are not printed in responses.
