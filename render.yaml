@@ -16,3 +16,5 @@ services:
         generateValue: true
       - key: DATABASE_URL
         sync: false
+      - key: ATHLETICS_SIGNUP_CODE
+        sync: false

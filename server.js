@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 const { createScheduleStore } = require('./lib/schedules');
 const { createDatabaseScheduleStore } = require('./lib/database-schedules');
 if(process.env.NODE_ENV==='production'&&(!process.env.ATHLETICS_EDITOR_CODE||(!process.env.DATABASE_URL&&!process.env.SCHEDULES_FILE)))throw Error('Production requires ATHLETICS_EDITOR_CODE and persistent schedule storage (DATABASE_URL or SCHEDULES_FILE).');
+if(process.env.NODE_ENV==='production'&&!process.env.DATABASE_URL&&!process.env.ACCOUNTS_FILE)throw Error('Accounts require DATABASE_URL or persistent ACCOUNTS_FILE storage in production.');
 const schedules = process.env.DATABASE_URL ? createDatabaseScheduleStore() : createScheduleStore();
 const {createNeonServices}=require('./lib/neon-services');
 const neonServices=createNeonServices();
@@ -32,9 +33,37 @@ const reminders=createReminderService();
 const pushRates=new Map();
 function validCron(req){const a=Buffer.from(req.headers.authorization||''),b=Buffer.from('Bearer '+(process.env.NOTIFICATIONS_CRON_SECRET||''));return Boolean(process.env.NOTIFICATIONS_CRON_SECRET)&&a.length===b.length&&crypto.timingSafeEqual(a,b);}
 let dispatchRunning=false;
+const accounts=require('./lib/accounts').createAccounts();
+const authRates=new Map();
 const root = path.join(__dirname, 'public');
 http.createServer(async (req,res) => {
+ try {
   const pathname = new URL(req.url, 'http://localhost').pathname;
+  if(pathname.startsWith('/api/auth/')){
+    if(req.method==='GET'&&pathname==='/api/auth/me')return json(res,200,{username:await accounts.user(req)});
+    if(req.method!=='POST')return json(res,405,{error:'Method not allowed.'});
+    if(req.headers['sec-fetch-site']==='cross-site'||(req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host))return json(res,403,{error:'Open this website to sign in.'});
+    const ip=req.socket.remoteAddress,minute=Math.floor(Date.now()/60000),previous=authRates.get(ip);
+    if(previous?.minute===minute&&previous.count>=30)return json(res,429,{error:'Too many attempts. Wait a minute and retry.'});
+    if(authRates.size>10000)authRates.clear();authRates.set(ip,{minute,count:previous?.minute===minute?previous.count+1:1});
+    try{
+      if(pathname==='/api/auth/logout'){res.setHeader('Set-Cookie',await accounts.logout(req));return json(res,200,{ok:true});}
+      if(!['/api/auth/login','/api/auth/register'].includes(pathname))return json(res,404,{error:'Not found.'});
+      const result=await accounts.authenticate(await readBody(req),pathname.endsWith('/register'));
+      res.setHeader('Set-Cookie',result.cookie);return json(res,200,{username:result.username});
+    }catch(error){return json(res,error.status||503,{error:error.status?error.message:'Sign-in is temporarily unavailable. Please try again.'});}
+  }
+  const publicPaths=new Set(['/login','/login.html','/api/health','/api/notifications/dispatch','/sw.js','/manifest.webmanifest','/offline.html']);
+  const extension=path.extname(pathname);
+  const publicAsset=['.js','.css','.png','.woff2'].includes(extension)&&!pathname.startsWith('/api/');
+  if(!publicPaths.has(pathname)&&!publicAsset){
+    const signedIn=await accounts.user(req);
+    if(!signedIn){
+      if(pathname.startsWith('/api/'))return json(res,401,{error:'Please log in to continue.'});
+      res.writeHead(303,{Location:'/login','Cache-Control':'no-store'});return res.end();
+    }
+    if(req.method!=='GET'&&(req.headers['sec-fetch-site']==='cross-site'||(req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host)))return json(res,403,{error:'Open the app to make changes.'});
+  }
   if(pathname==='/api/notifications/config')return json(res,200,{enabled:reminders.enabled,publicKey:reminders.enabled?reminders.publicKey:null});
   if(pathname==='/api/notifications/dispatch'){
     if(req.method!=='POST')return json(res,405,{error:'Method not allowed.'});
@@ -107,14 +136,16 @@ http.createServer(async (req,res) => {
     try { return res.end(JSON.stringify(await getScores({force:new URL(req.url,'http://localhost').searchParams.get('refresh')==='1'}))); }
     catch { res.writeHead(503); return res.end(JSON.stringify({error:'Game information is temporarily unavailable.'})); }
   }
-  const file = path.join(root, pathname === '/' ? 'index.html' : pathname === '/manage' ? 'manage.html' : pathname);
+  const file = path.join(root, pathname === '/login' ? 'login.html' : pathname === '/' ? 'index.html' : pathname === '/manage' ? 'manage.html' : pathname);
   if (!file.startsWith(root + path.sep)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err,data) => {
     if(err) { res.writeHead(404); return res.end('Not found'); }
     res.setHeader('Content-Type', {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.pdf':'application/pdf','.woff2':'font/woff2','.webmanifest':'application/manifest+json; charset=utf-8'}[path.extname(file)] || 'application/octet-stream');
-    if(['.html','.js','.css','.webmanifest'].includes(path.extname(file)))res.setHeader('Cache-Control','no-cache');
+    if(path.extname(file)==='.html')res.setHeader('Cache-Control','no-store');
+    else if(['.js','.css','.webmanifest'].includes(path.extname(file)))res.setHeader('Cache-Control','no-cache');
     res.end(data);
   });
+ }catch{if(!res.headersSent)return json(res,503,{error:'The app is temporarily unavailable. Please retry.'});res.end();}
 }).listen(process.env.PORT || 3000, '0.0.0.0', () => {
   console.log('Parkdale Athletics running on port ' + (process.env.PORT || 3000));
   if(!process.env.ATHLETICS_EDITOR_CODE)console.log('Editor access code: ' + editorCode);

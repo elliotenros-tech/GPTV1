@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Edit schedules · Parkdale Athletics</title><link rel="stylesheet" href="/style.css?v=reminders-1"><link rel="stylesheet" href="/refinement.css?v=reminders-1"></head>
+<html lang="en" class="account-checking">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Edit schedules · Parkdale Athletics</title><link rel="stylesheet" href="/style.css?v=reminders-1"><link rel="stylesheet" href="/refinement.css?v=reminders-1"><style>.account-checking body{visibility:hidden}</style></head>
 <body class="editor-page">
  <header><a href="/" class="back-link">Back to Athletics</a><span class="header-right">PARKDALE</span></header>
- <main class="editor-main">
+ <main class="editor-main"><button id="logout-account" class="refresh-games" type="button">Log out</button><p id="account-status" role="status"></p>
   <div class="content-heading"><h1>Edit schedules</h1><button id="lock-editor" class="refresh-games" hidden>Lock editor</button></div>
   <section id="unlock-panel" class="editor-panel">
    <h2>Editor access</h2><p>Enter your editor access code. On your Mac, it’s shown in Terminal. On the hosted website, use the code configured by the site owner.</p>
@@ -59,6 +59,7 @@
    </div>
   </div>
  </main>
+ <script src="/account.js"></script>
  <script src="/event-icons.js?v=reminders-1"></script>
  <script src="/manage.js?v=live-check-1"></script>
 </body>

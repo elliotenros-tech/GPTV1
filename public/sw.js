@@ -1,4 +1,4 @@
-const CACHE='parkdale-pwa-v3';
+const CACHE='parkdale-pwa-v4';
 const OFFLINE='/offline.html';
 const ASSETS=[OFFLINE,'/icons/icon-192.png','/icons/icon-512.png','/icons/apple-touch-icon.png','/icons/leaping-panther.png'];
 self.addEventListener('install',event=>{

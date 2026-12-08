@@ -8,7 +8,7 @@ function worker(fetch){
  const handlers={},deleted=[];
  const cached=new Response('Offline page');
  const self={location:{origin:'https://school.example'},clients:{claim:async()=>{}},addEventListener:(name,handler)=>{handlers[name]=handler;},skipWaiting:()=>{}};
- vm.runInNewContext(fs.readFileSync(path.join(root,'sw.js'),'utf8'),{self,URL,Response,fetch,caches:{match:async()=>cached,keys:async()=>['unrelated-app','parkdale-pwa-old','parkdale-pwa-v2'],delete:async name=>deleted.push(name),open:async()=>({addAll:async()=>{}})}});
+ vm.runInNewContext(fs.readFileSync(path.join(root,'sw.js'),'utf8'),{self,URL,Response,fetch,caches:{match:async()=>cached,keys:async()=>['unrelated-app','parkdale-pwa-old','parkdale-pwa-v2','parkdale-pwa-v3'],delete:async name=>deleted.push(name),open:async()=>({addAll:async()=>{}})}});
  return {handlers,deleted};
 }
 test('manifest uses standalone mode and valid PNG icon sizes',()=>{
@@ -42,7 +42,7 @@ test('navigation uses the network and falls back to a dedicated offline page',as
 test('activation removes only old Parkdale caches',async()=>{
  const {handlers,deleted}=worker(()=>{});let activation;
  handlers.activate({waitUntil:promise=>{activation=promise;}});await activation;
- assert.deepEqual(deleted,['parkdale-pwa-old','parkdale-pwa-v2']);
+ assert.deepEqual(deleted,['parkdale-pwa-old','parkdale-pwa-v2','parkdale-pwa-v3']);
 });
 
 test('push displays a notification and limits its target to app schedule views',async()=>{

@@ -45,3 +45,7 @@ No hosting account, live database or public deployment is created simply by comm
 ## Phone reminders
 
 To enable optional one-hour event reminders, follow [NOTIFICATIONS.md](NOTIFICATIONS.md). This needs additional private environment variables and a scheduled GitHub Actions check; deploying alone does not enable deliveries.
+
+## School login
+
+Before deploying the account gate, set ATHLETICS_SIGNUP_CODE in Render Environment to a school-only registration code of at least 12 characters. Keep DATABASE_URL configured for persistent Neon accounts. All visitors see Log in / Create account first; students enter the registration code only when creating an account. The editor code and cron secret stay separate. See [ACCOUNTS.md](ACCOUNTS.md).

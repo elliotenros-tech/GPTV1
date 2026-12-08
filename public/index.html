@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="account-checking">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,7 +13,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
-</head>
+<style>.account-checking body{visibility:hidden}</style></head>
 <body>
   <script src="/launch.js?v=smooth-2"></script>
   <aside id="sidebar">
@@ -26,7 +26,7 @@
     <div class="sidebar-bottom">Parkdale Collegiate Institute<small>Toronto, Ontario</small></div>
   </aside>
   <div class="workspace">
-    <header><button id="menu-toggle" aria-controls="sidebar" aria-label="Toggle sidebar" aria-expanded="true">Menu</button><span class="header-right">PCI</span></header>
+    <header><button id="menu-toggle" aria-controls="sidebar" aria-label="Toggle sidebar" aria-expanded="true">Menu</button><span class="header-right">PCI</span><button id="logout-account" type="button" class="install-app">Log out</button><span id="account-status" role="status"></span></header>
     <main>
       <section class="hero" aria-label="Parkdale Panthers">
         <div class="hero-copy"><div class="eyebrow">PARKDALE COLLEGIATE INSTITUTE</div><h1>Parkdale<br>Athletics</h1></div>
@@ -44,7 +44,8 @@
     <div id="map-frame"></div>
     <div class="map-footer"><span>Confirm the venue with your coach.</span><a id="open-game-maps" target="_blank" rel="noopener noreferrer">Open in Google Maps</a></div>
   </dialog>
-  <script src="/games.js?v=next-game-2"></script>
+  <script src="/account.js"></script>
+ <script src="/games.js?v=next-game-2"></script>
   <script src="/event-icons.js?v=reminders-1"></script>
   <script src="/app.js?v=scores-notice-1"></script>
   <script src="/pwa.js"></script>

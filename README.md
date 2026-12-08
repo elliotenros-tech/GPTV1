@@ -98,3 +98,5 @@ Opt-in phone event reminders and information-only posts are supported. See [NOTI
 A one-page notification opt-in poster is available at `/notification-poster.html`, with printable PDF and high-resolution PNG downloads in `/guide/`.
 
 Editors can use **Update TDSB scores & games → Check live TDSB connection** to test the deployed server’s connection. The result identifies snapshot-only configuration, safe connection error categories, successful live fetches and storage warnings. The existing one-minute manual-check cooldown remains in place, and failed checks keep saved results.
+
+School account login is required before viewing the app or its schedule/game APIs. Before deploying, set ATHLETICS_SIGNUP_CODE in Render (at least 12 characters, separate from the editor code). See [ACCOUNTS.md](ACCOUNTS.md) for account creation, sessions, administrator password resets, and notification behavior on logout.
